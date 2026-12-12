@@ -15,7 +15,17 @@ Inoffizielle Anpassung von **Filius 2.14.0** mit Dark Mode, Zoom und einem schwa
 
 ## Voraussetzungen und Start
 
-Die Anpassung benötigt eine vorhandene **Filius-2.14.0-Installation** unter `C:\Program Files\Filius`. Sie liefert Laufzeit und Bibliotheken. Geprüft wurde mit der dort installierten Java-Laufzeit 25.0.2. Das Downloadpaket ist keine eigenständige Windows-Installation.
+### Windows-Setup (empfohlen)
+
+[**Filius Dark Mode als EXE herunterladen**](https://github.com/TR1453/filius-dark-mode/releases/download/v2.14.0-darkmode.2/Filius-Dark-Mode-Setup-2.14.0.exe)
+
+Die EXE installiert Filius Dark Mode für den aktuellen Benutzer und legt Verknüpfungen auf dem Desktop und im Startmenü an. **Java-Laufzeit und Bibliotheken sind enthalten; eine vorhandene Java- oder Filius-Installation ist nicht erforderlich.** Benötigt Windows x64. Die Originalinstallation bleibt erhalten.
+
+Für `.fls` steht anschließend „Filius Dark Mode“ unter „Öffnen mit“ zur Verfügung. Falls Windows eine andere Standardanwendung verwendet, die installierte `Filius-Dark-Mode.exe` unter `%LOCALAPPDATA%\Programs\Filius Dark Mode` auswählen und als Standard festlegen.
+
+### Kleines JAR-/ZIP-Paket
+
+Das bisherige kleine ZIP benötigt eine vorhandene **Filius-2.14.0-Installation** unter `C:\Program Files\Filius`. Sie liefert Laufzeit und Bibliotheken. Geprüft wurde mit der dort installierten Java-Laufzeit 25.0.2.
 
 Das ZIP unter [Releases](../../releases) entpacken und `Start-Filius-Dark-Mode.cmd` öffnen. Alternativ lässt sich das JAR in PowerShell starten:
 
@@ -36,6 +46,14 @@ Zusätzlich werden Python 3 und PowerShell benötigt. Im Projektordner ausführe
 ```
 
 Das Skript erzeugt die Icon-Größen, kompiliert den Java-Quellcode mit der installierten Filius-Laufzeit und erstellt `target\filius-dark.jar`. Zum Starten den obigen JAR-Pfad entsprechend anpassen. Die lokale Filius-Installation wird beim Bauen nicht ersetzt.
+
+Für das vollständige EXE-Setup werden zusätzlich NSIS 3 und der C#-Compiler des Windows-.NET-Frameworks benötigt:
+
+```powershell
+.\build-windows-setup.ps1 -MakeNsis 'C:\Program Files (x86)\NSIS\makensis.exe'
+```
+
+Ergebnis: `target\Filius-Dark-Mode-Setup-2.14.0.exe`. Das Skript übernimmt ausschließlich die festgelegten Programmressourcen, Bibliotheken und die Java-Laufzeit aus der Originalinstallation. Persönliche Filius-Profile werden nicht eingepackt. Für einen neuen Build ist ein frisches Staging-Verzeichnis erforderlich. Das mit dem ursprünglichen Projekt gelieferte NSIS 2 ist für dieses Setup zu alt.
 
 ## Prüfungen
 
