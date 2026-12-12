@@ -1,0 +1,17 @@
+/target/
+/dist/
+/java-runtime/
+/.idea/
+/.vscode/
+/.settings/
+/.classpath
+/.project
+/bin/
+__pycache__/
+*.pyc
+/test.fls
+/test.pdf
+/test2.pdf
+/.filius/
+.env
+.env.*

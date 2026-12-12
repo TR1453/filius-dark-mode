@@ -1,0 +1,128 @@
+[
+  {
+    "name": "filius.rahmenprogramm.EingabenUeberpruefungTest",
+    "status": "PASS",
+    "tests": 18,
+    "seconds": 0.86
+  },
+  {
+    "name": "filius.rahmenprogramm.FiliusArgsTest",
+    "status": "PASS",
+    "tests": 13,
+    "seconds": 2.88
+  },
+  {
+    "name": "filius.software.dhcp.DHCPClientTest",
+    "status": "PASS",
+    "tests": 15,
+    "seconds": 2.88
+  },
+  {
+    "name": "filius.software.dhcp.DHCPMessageTest",
+    "status": "PASS",
+    "tests": 11,
+    "seconds": 2.26
+  },
+  {
+    "name": "filius.software.dhcp.DHCPServerTest",
+    "status": "PASS",
+    "tests": 27,
+    "seconds": 0.48
+  },
+  {
+    "name": "filius.software.dns.ResourceRecordTest",
+    "status": "PASS",
+    "tests": 4,
+    "seconds": 0.53
+  },
+  {
+    "name": "filius.software.dhcp.DHCPServerMitarbeiterTest",
+    "status": "PASS",
+    "tests": 5,
+    "seconds": 1.81
+  },
+  {
+    "name": "filius.software.email.AddressEntryTest",
+    "status": "PASS",
+    "tests": 3,
+    "seconds": 1.33
+  },
+  {
+    "name": "filius.software.email.EmailTest",
+    "status": "PASS",
+    "tests": 5,
+    "seconds": 3.05
+  },
+  {
+    "name": "filius.software.nat.InetAddressTest",
+    "status": "PASS",
+    "tests": 6,
+    "seconds": 0.29
+  },
+  {
+    "name": "filius.software.firewall.FirewallRuleTest",
+    "status": "PASS",
+    "tests": 13,
+    "seconds": 2.53
+  },
+  {
+    "name": "filius.software.firewall.FirewallTest",
+    "status": "PASS",
+    "tests": 18,
+    "seconds": 2.61
+  },
+  {
+    "name": "filius.software.nat.PortProtocolPairTest",
+    "status": "PASS",
+    "tests": 5,
+    "seconds": 0.27
+  },
+  {
+    "name": "filius.software.nat.NetworkAddressTranslationTableTest",
+    "status": "PASS",
+    "tests": 2,
+    "seconds": 0.5
+  },
+  {
+    "name": "filius.software.system.DateisystemTest",
+    "status": "PASS",
+    "tests": 4,
+    "seconds": 0.47
+  },
+  {
+    "name": "filius.software.transportschicht.TCPSocketTest",
+    "status": "PASS",
+    "tests": 5,
+    "seconds": 0.46
+  },
+  {
+    "name": "filius.software.www.HTTPNachrichtTest",
+    "status": "PASS",
+    "tests": 6,
+    "seconds": 0.44
+  },
+  {
+    "name": "filius.software.vermittlungsschicht.VermittlungsProtokollTest",
+    "status": "PASS",
+    "tests": 18,
+    "seconds": 0.97
+  },
+  {
+    "name": "filius.gui.nachrichtensicht.AggregatedMessageTableTest",
+    "status": "PASS",
+    "tests": 6,
+    "seconds": 0.94
+  },
+  {
+    "name": "filius.gui.documentation.ReportGenerator2Test",
+    "status": "PASS",
+    "tests": 1,
+    "seconds": 2.66
+  },
+  {
+    "name": "filius.gui.documentation.ReportGeneratorTest",
+    "status": "PASS",
+    "tests": 3,
+    "seconds": 2.98
+  }
+]

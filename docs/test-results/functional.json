@@ -1,0 +1,46 @@
+[
+  {
+    "name": "ZoomTest",
+    "status": "PASS"
+  },
+  {
+    "name": "ZoomCableHitTest",
+    "status": "PASS"
+  },
+  {
+    "name": "ZoomRepaintTest",
+    "status": "PASS"
+  },
+  {
+    "name": "DocumentColorTest",
+    "status": "PASS"
+  },
+  {
+    "name": "ThemeSmokeTest",
+    "status": "PASS"
+  },
+  {
+    "name": "ThemePreferenceRestart",
+    "status": "PASS"
+  },
+  {
+    "name": "FullWorkflowTest",
+    "status": "PASS"
+  },
+  {
+    "name": "SidebarWorkflowTest",
+    "status": "PASS"
+  },
+  {
+    "name": "NetworkAndAppsTest",
+    "status": "PASS"
+  },
+  {
+    "name": "BrowserHttpTest",
+    "status": "PASS"
+  },
+  {
+    "name": "ExplorerOpenTest",
+    "status": "PASS"
+  }
+]

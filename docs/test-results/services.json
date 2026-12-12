@@ -1,0 +1,42 @@
+[
+  {
+    "group": "echo",
+    "status": "PASS"
+  },
+  {
+    "group": "mail",
+    "status": "PASS"
+  },
+  {
+    "group": "dhcp",
+    "status": "PASS"
+  },
+  {
+    "group": "p2p",
+    "status": "PASS"
+  },
+  {
+    "group": "files",
+    "status": "PASS"
+  },
+  {
+    "group": "firewall",
+    "status": "PASS"
+  },
+  {
+    "group": "nat",
+    "status": "PASS"
+  },
+  {
+    "group": "terminal",
+    "status": "PASS"
+  },
+  {
+    "group": "wizard",
+    "status": "PASS"
+  },
+  {
+    "group": "image",
+    "status": "PASS"
+  }
+]
