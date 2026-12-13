@@ -17,7 +17,7 @@ Inoffizielle Anpassung von **Filius 2.14.0** mit Dark Mode, Zoom und einem schwa
 
 ### Windows-Setup (empfohlen)
 
-[**Filius Dark Mode als EXE herunterladen**](https://github.com/TR1453/filius-dark-mode/releases/download/v2.14.0-darkmode.2/Filius-Dark-Mode-Setup-2.14.0.exe)
+[**Filius Dark Mode als EXE herunterladen**](https://github.com/TR1453/filius-dark-mode/releases/download/v2.14.0-darkmode.3/Filius-Dark-Mode-Setup-2.14.0.exe)
 
 Die EXE installiert Filius Dark Mode für den aktuellen Benutzer und legt Verknüpfungen auf dem Desktop und im Startmenü an. **Java-Laufzeit und Bibliotheken sind enthalten; eine vorhandene Java- oder Filius-Installation ist nicht erforderlich.** Benötigt Windows x64. Die Originalinstallation bleibt erhalten.
 
@@ -62,6 +62,16 @@ Ergebnis: `target\Filius-Dark-Mode-Setup-2.14.0.exe`. Das Skript übernimmt auss
 Umfang, Ergebnisse und Grenzen stehen im [Testbericht](TESTBERICHT-2026-12-12.md). Dies deckt die Hauptbereiche ab; nicht jede mögliche Einstellung oder Netzwerkkombination wurde geprüft. Die Testskripte und bereinigten Ergebniszusammenfassungen sind enthalten. Persönliche Profile, Protokolle und Arbeitsdateien werden nicht veröffentlicht.
 
 Weitere Hinweise: [Dark Mode und Zoom](DARK-MODE.md), [Logo und Windows-Symbole](ICON-DESIGN.md), [ursprüngliche Projektbeschreibung](UPSTREAM-README.md).
+
+## Sicher speichern und wiederherstellen (darkmode.3)
+
+Jede laufende Instanz verwendet eigene temporäre Dateien und eigene Anwendungsdateien. Ein Speicherfehler lässt die bisherige `.fls` unverändert; beim erfolgreichen Ersetzen bleibt die vorige Version als `.fls.bak` erhalten. Wird die geöffnete Datei zwischenzeitlich von einem anderen Fenster verändert, muss unter einem neuen Namen gespeichert werden. Die zugehörigen Sperrdateien `.Dateiname.fls.lock` koordinieren Speicheraufrufe und werden absichtlich nicht entfernt.
+
+Ungespeicherte Projekte werden alle 30 Sekunden je Instanz unter `%USERPROFILE%\.filius\recovery\<Sitzung>.fls` gesichert. Diese Dateien lassen sich wie gewöhnliche `.fls` öffnen; nach einem Vorfall zuerst eine Kopie anlegen und anhand von Änderungszeit und Inhalt prüfen. Das Intervall bedeutet, dass die letzten Sekunden vor einem Absturz fehlen können. Bei Verwendung von `-w` liegt `recovery` im gewählten Arbeitsbereich unter `.filius`.
+
+Beim Schließen fragt Filius nach Speichern, Verwerfen oder Abbrechen. Nach abgebrochenem oder fehlgeschlagenem Speichern bleibt das Fenster offen. Die bisherige gemeinsame Datei `edited_scenario.fls` wird von dieser Version nicht überschrieben.
+
+Hintergrund und Testnachweise: [Speichersicherheit](docs/SPEICHERSICHERHEIT.md). Bereits laufende alte Instanzen erhalten diese Änderungen erst nach einem Neustart; ungespeicherte Arbeit vorher möglichst unter einem neuen Namen sichern.
 
 ## Lizenz
 

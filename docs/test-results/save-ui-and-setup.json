@@ -1,0 +1,22 @@
+[
+  {
+    "name": "close-cancellation-and-recovery-backup",
+    "status": "PASS"
+  },
+  {
+    "name": "actual-30-second-recovery-timer",
+    "status": "PASS"
+  },
+  {
+    "name": "unmodified-filius-2.14-file-compatibility",
+    "status": "PASS"
+  },
+  {
+    "name": "setup-silent-portable-install-and-316-sha256-comparisons",
+    "status": "PASS"
+  },
+  {
+    "name": "save-failure-regression-with-installed-setup-runtime",
+    "status": "PASS"
+  }
+]

@@ -16,7 +16,7 @@ if (!$MakeNsis) { throw 'NSIS 3 wird benoetigt. Pfad mit -MakeNsis angeben.' }
 $nsisVersion = & $MakeNsis /VERSION
 if ($nsisVersion -notmatch '^v3\.') { throw 'NSIS 3 wird benoetigt; die alte gebuendelte NSIS-2-Version ist ungeeignet.' }
 if (!(Test-Path -LiteralPath $DarkJar)) { throw 'Dark-Mode-JAR fehlt. Zuerst build-darkmode.ps1 ausfuehren.' }
-$stage = Join-Path $PSScriptRoot 'target\windows-setup\payload'
+$stage = Join-Path $PSScriptRoot 'target\windows-setup-2.14.0.3\payload'
 $output = Join-Path $PSScriptRoot 'target\Filius-Dark-Mode-Setup-2.14.0.exe'
 # Use a fresh staging directory to prevent accidentally packaging local leftovers.
 if (Test-Path -LiteralPath $stage) { throw "Staging existiert bereits: $stage. Fuer einen neuen Build einen frischen Checkout verwenden." }

@@ -70,6 +70,7 @@ public class Information implements Serializable {
     }
 
     private static final long serialVersionUID = 1L;
+    private final String sessionId = java.util.UUID.randomUUID().toString();
 
     public static final String FILENAME_EDITED_SZENARIO = "edited_scenario.fls";
 
@@ -353,6 +354,10 @@ public class Information implements Serializable {
                 LOG.error(pfad + " konnte nicht erzeugt werden");
 
         pfad = getAnwendungenPfad();
+        File legacyApplications = new File(getArbeitsbereichPfad(), "anwendungen");
+        if (!new File(pfad).exists() && legacyApplications.isDirectory()
+                && !SzenarioVerwaltung.kopiereVerzeichnis(legacyApplications.toString(), pfad))
+            throw new IOException("Eigene Anwendungen konnten nicht in die Sitzung kopiert werden.");
         if (!(new java.io.File(pfad)).exists())
             if (!(new java.io.File(pfad)).mkdirs())
                 LOG.error(pfad + " konnte nicht erzeugt werden");
@@ -557,7 +562,7 @@ public class Information implements Serializable {
      * Temp: Verzeichnis, in dem zur Laufzeit temporaere Dateien gespeichert werden
      */
     public String getTempPfad() {
-        return getArbeitsbereichPfad() + "temp" + System.getProperty("file.separator");
+        return getSessionPfad() + "temp" + File.separator;
     }
 
     /**
@@ -565,7 +570,15 @@ public class Information implements Serializable {
      * software/clientserver/ und gui/anwendungssicht/
      */
     public String getAnwendungenPfad() {
-        return getArbeitsbereichPfad() + "anwendungen" + System.getProperty("file.separator");
+        return getSessionPfad() + "anwendungen" + File.separator;
+    }
+
+    public String getSessionPfad() {
+        return getArbeitsbereichPfad() + "sessions" + File.separator + sessionId + File.separator;
+    }
+
+    public String getRecoveryPfad() {
+        return getArbeitsbereichPfad() + "recovery" + File.separator + sessionId + ".fls";
     }
 
     /**

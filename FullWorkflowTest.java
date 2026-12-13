@@ -85,6 +85,7 @@ public class FullWorkflowTest {
         System.out.println("PASS WORKFLOW zoom="+scale+": create/connect/move/documentation/theme/simulation/desktop/save/reload/remove");
     }
     public static void main(String[] args) throws Exception {
+        Thread.setDefaultUncaughtExceptionHandler((thread,error)->{error.printStackTrace();System.exit(1);});
         Main.main(new String[]{Path.of("src/test/resources/empty.fls").toAbsolutePath().toString()});
         SwingUtilities.invokeAndWait(()-> {
             try {

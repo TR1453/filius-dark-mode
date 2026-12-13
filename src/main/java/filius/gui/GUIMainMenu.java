@@ -398,24 +398,44 @@ public class GUIMainMenu implements Serializable, I18n {
         }
     }
 
-    private void saveScenario() {
+    public boolean saveScenario() {
+        try {
+            return chooseAndSaveScenario();
+        } catch (RuntimeException exception) {
+            LOG.error("Unexpected save failure", exception);
+            JOptionPane.showMessageDialog(JMainFrame.getJMainFrame(),
+                    "Speichern fehlgeschlagen. Das Projekt bleibt geoeffnet.\n" + exception.getMessage(),
+                    "Filius", JOptionPane.ERROR_MESSAGE);
+            return false;
+        }
+    }
+
+    private boolean chooseAndSaveScenario() {
         boolean erfolg;
         FileDialog fileDialog = new FileDialog(JMainFrame.getJMainFrame(), messages.getString("main_msg4"),
                 FileDialog.SAVE);
         FilenameFilter filiusFilenameFilter = (dir, name) -> name.endsWith(".fls");
         fileDialog.setFilenameFilter(filiusFilenameFilter);
         initCurrentFileOrDirSelection(fileDialog);
-        fileDialog.setVisible(true);
+        String selectedFile;
+        String directory;
+        try {
+            fileDialog.setVisible(true);
+            selectedFile = fileDialog.getFile();
+            directory = fileDialog.getDirectory();
+        } finally {
+            fileDialog.dispose();
+        }
 
-        if (fileDialog.getFile() != null) {
-            Information.getInformation().setLastOpenedDirectory(fileDialog.getDirectory());
+        if (selectedFile != null) {
+            Information.getInformation().setLastOpenedDirectory(directory);
             String targetFilePath;
             boolean nameChanged = false;
-            if (fileDialog.getFile().endsWith(".fls")) {
-                targetFilePath = Path.of(fileDialog.getDirectory(), fileDialog.getFile()).toString();
+            if (selectedFile.endsWith(".fls")) {
+                targetFilePath = Path.of(directory, selectedFile).toString();
             } else {
                 nameChanged = true;
-                targetFilePath = Path.of(fileDialog.getDirectory(), fileDialog.getFile() + ".fls").toString();
+                targetFilePath = Path.of(directory, selectedFile + ".fls").toString();
             }
 
             int entscheidung = JOptionPane.YES_OPTION;
@@ -431,11 +451,16 @@ public class GUIMainMenu implements Serializable, I18n {
                         GUIContainer.getGUIContainer().getDocuItems());
                 if (erfolg) {
                     SzenarioVerwaltung.getInstance().setCurrentFile(targetFilePath, false);
+                    return true;
                 } else {
-                    JOptionPane.showMessageDialog(JMainFrame.getJMainFrame(), messages.getString("guimainmemu_msg11"));
+                    JOptionPane.showMessageDialog(JMainFrame.getJMainFrame(), messages.getString("guimainmemu_msg11")
+                            + "\n" + SzenarioVerwaltung.getInstance().getLastSaveError()
+                            + "\nDas Projekt bleibt geoeffnet. Bitte unter einem anderen Namen speichern.",
+                            "Filius", JOptionPane.ERROR_MESSAGE);
                 }
             }
         }
+        return false;
     }
 
     // set/reset cable highlight, i.e., make all cables normal coloured for

@@ -36,6 +36,9 @@ import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.List;
 import java.util.Observable;
@@ -60,6 +63,10 @@ public class SzenarioVerwaltung extends Observable implements I18n {
 
     private boolean geaendert = false;
     private String pfad = null;
+    private String currentDigest;
+    private Path lastSavedPath;
+    private String lastSavedDigest;
+    private String lastSaveError = "";
     private static SzenarioVerwaltung verwaltung = null;
 
     private SzenarioVerwaltung() {}
@@ -75,6 +82,9 @@ public class SzenarioVerwaltung extends Observable implements I18n {
     public void reset() {
         LOG.trace("INVOKED (" + this.hashCode() + ") " + getClass() + ", reset()");
         pfad = null;
+        currentDigest = null;
+        lastSavedPath = null;
+        lastSavedDigest = null;
         geaendert = false;
 
         setChanged();
@@ -105,54 +115,102 @@ public class SzenarioVerwaltung extends Observable implements I18n {
      * Ordner Anwendungen in einem leeren temporaeren Ordner speichern und daraus ein neues ZIP-Archiv erstellen, dass
      * an beliebigem Ort gespeichert werden kann
      */
-    public boolean speichern(String datei, List<GUIKnotenItem> hardwareItems, List<GUIKabelItem> kabelItems,
+    public synchronized boolean speichern(String datei, List<GUIKnotenItem> hardwareItems, List<GUIKabelItem> kabelItems,
             List<GUIDocuItem> docuItems) {
         LOG.trace("INVOKED (" + this.hashCode() + ") " + getClass() + ", speichern(" + datei + "," + hardwareItems + ","
                 + kabelItems + ")");
 
-        String tmpDir;
-        boolean erfolg = true;
-
-        tmpDir = Information.getInformation().getTempPfad() + "projekt" + System.getProperty("file.separator");
-        (new File(tmpDir)).mkdirs();
-
-        if (!kopiereVerzeichnis(Information.getInformation().getAnwendungenPfad(), tmpDir + "anwendungen")) {
-            LOG.error("Speicherung der eigenen Anwendungen fehlgeschlagen!");
-            erfolg = false;
+        Path staging = null;
+        lastSaveError = "";
+        try {
+            Path tempRoot = Path.of(Information.getInformation().getTempPfad());
+            Files.createDirectories(tempRoot);
+            staging = Files.createTempDirectory(tempRoot, "save-");
+            Path project = Files.createDirectory(staging.resolve("projekt"));
+            if (!kopiereVerzeichnis(Information.getInformation().getAnwendungenPfad(), project.resolve("anwendungen").toString()))
+                throw new IOException("Eigene Anwendungen konnten nicht gesichert werden.");
+            if (!netzwerkSpeichern(project.resolve("konfiguration.xml").toString(), hardwareItems, kabelItems, docuItems))
+                throw new IOException("Das Projekt konnte nicht vollstaendig als XML gespeichert werden.");
+            Path target = Path.of(datei).toAbsolutePath().normalize();
+            boolean current = pfad != null && target.equals(Path.of(pfad).toAbsolutePath().normalize());
+            String savedDigest = AtomicFiles.replace(target, current ? currentDigest : null, archive -> {
+                if (!erzeugeZipArchiv(project.toString(), archive.toString()))
+                    throw new IOException("Die Projektdatei konnte nicht vollstaendig erstellt werden.");
+                // Read every ZIP entry before committing; this also checks compressed data and CRCs.
+                try (var input = new java.util.zip.ZipInputStream(Files.newInputStream(archive))) {
+                    boolean configuration = false;
+                    byte[] buffer = new byte[65536];
+                    for (ZipEntry entry; (entry = input.getNextEntry()) != null;) {
+                        if (entry.getName().equals("projekt/konfiguration.xml")) configuration = true;
+                        while (input.read(buffer) != -1) { }
+                    }
+                    if (!configuration) throw new IOException("Die Netzwerkkonfiguration fehlt im Archiv.");
+                }
+            });
+            lastSavedPath = target;
+            lastSavedDigest = savedDigest;
+            if (current) currentDigest = savedDigest;
+            return true;
+        } catch (Exception exception) {
+            lastSaveError = exception.getMessage() == null ? exception.toString() : exception.getMessage();
+            LOG.error("Projekt konnte nicht gespeichert werden: " + datei, exception);
+            return false;
+        } finally {
+            if (staging != null) loescheDateien(staging.toString());
         }
-
-        if (!netzwerkSpeichern(tmpDir + "konfiguration.xml", hardwareItems, kabelItems, docuItems)) {
-            LOG.error("Speicherung des Netzwerks fehlgeschlagen!");
-            erfolg = false;
-        }
-
-        if (!erzeugeZipArchiv(tmpDir, datei)) {
-            LOG.error("Speicherung der Projektdatei fehlgeschlagen!");
-            erfolg = false;
-        }
-        loescheDateien(tmpDir);
-
-        return erfolg;
     }
+
+    public String getLastSaveError() { return lastSaveError; }
 
     private static boolean netzwerkSpeichern(String datei, List<GUIKnotenItem> hardwareItems,
             List<GUIKabelItem> kabelItems, List<GUIDocuItem> docuItems) {
         LOG.trace("INVOKED (static) filius.rahmenprogramm.SzenarioVerwaltung, netzwerkSpeichern(" + datei + ","
                 + hardwareItems + "," + kabelItems + ")");
-        XMLEncoder mx = null;
-        FileOutputStream fos = null;
+        List<Exception> errors = new ArrayList<>();
 
         if (Thread.currentThread().getContextClassLoader() != FiliusClassLoader
                 .getInstance(Thread.currentThread().getContextClassLoader()))
             Thread.currentThread().setContextClassLoader(
                     FiliusClassLoader.getInstance(Thread.currentThread().getContextClassLoader()));
 
-        try {
-            fos = new FileOutputStream(datei);
-            mx = new XMLEncoder(new BufferedOutputStream(fos));
+        try (FileOutputStream fos = new FileOutputStream(datei);
+                XMLEncoder mx = new XMLEncoder(new BufferedOutputStream(fos))) {
+            // Recent JDKs encode class-loader references when persisting Class objects.
+            // Reuse the runtime loaders on decode instead of trying to construct internal JDK classes.
+            mx.setPersistenceDelegate(ClassLoader.getSystemClassLoader().getClass(), new java.beans.PersistenceDelegate() {
+                @Override protected java.beans.Expression instantiate(Object value, java.beans.Encoder encoder) {
+                    return new java.beans.Expression(value, ClassLoader.class, "getSystemClassLoader", new Object[]{});
+                }
+                @Override protected void initialize(Class<?> type, Object oldValue, Object newValue, java.beans.Encoder encoder) { }
+            });
+            mx.setPersistenceDelegate(FiliusClassLoader.class, new java.beans.PersistenceDelegate() {
+                @Override protected java.beans.Expression instantiate(Object value, java.beans.Encoder encoder) {
+                    return new java.beans.Expression(value, FiliusClassLoader.class, "getInstance", new Object[]{ClassLoader.getSystemClassLoader()});
+                }
+                @Override protected void initialize(Class<?> type, Object oldValue, Object newValue, java.beans.Encoder encoder) { }
+            });
+            // Swing listeners, UI delegates and class loaders are runtime state, not project data.
+            // Persist only the label's model position/text; GUINetworkPanel restores its device icon.
+            mx.setPersistenceDelegate(JSidebarButton.class, new java.beans.DefaultPersistenceDelegate() {
+                @Override protected void initialize(Class<?> type, Object oldValue, Object newValue, java.beans.Encoder encoder) {
+                    JSidebarButton label = (JSidebarButton) oldValue;
+                    encoder.writeStatement(new java.beans.Statement(oldValue, "setTyp", new Object[]{label.getTyp()}));
+                    encoder.writeStatement(new java.beans.Statement(oldValue, "setText", new Object[]{label.getText()}));
+                    encoder.writeStatement(new java.beans.Statement(oldValue, "setLocation", new Object[]{label.getX(), label.getY()}));
+                }
+            });
+            mx.setPersistenceDelegate(filius.gui.netzwerksicht.JCablePanel.class, new java.beans.DefaultPersistenceDelegate() {
+                @Override protected void initialize(Class<?> type, Object oldValue, Object newValue, java.beans.Encoder encoder) {
+                    filius.gui.netzwerksicht.JCablePanel panel = (filius.gui.netzwerksicht.JCablePanel) oldValue;
+                    encoder.writeStatement(new java.beans.Statement(oldValue, "setZiel1", new Object[]{panel.getZiel1()}));
+                    encoder.writeStatement(new java.beans.Statement(oldValue, "setZiel2", new Object[]{panel.getZiel2()}));
+                    encoder.writeStatement(new java.beans.Statement(oldValue, "setKabelItem", new Object[]{panel.getKabelItem()}));
+                }
+            });
             mx.setExceptionListener(new ExceptionListener() {
                 public void exceptionThrown(Exception e) {
-                    LOG.trace("Error in XML Encoder fetched.", e);
+                    errors.add(e);
+                    LOG.error("Error in XML Encoder fetched.", e);
                 }
             });
 
@@ -161,24 +219,16 @@ public class SzenarioVerwaltung extends Observable implements I18n {
             mx.writeObject(kabelItems);
             mx.writeObject(docuItems);
 
-            return true;
         } catch (RuntimeException e) {
-            LOG.debug("EXCEPTION: java.lang.RuntimeException raised; Java internal problem, not Filius related!");
+            LOG.error("XML serialization failed", e);
             return false;
         } catch (FileNotFoundException e2) {
             LOG.debug("File to store could not be found.", e2);
             return false;
         } catch (Exception e) {
             return false;
-        } finally {
-            if (mx != null)
-                mx.close();
-            if (fos != null) {
-                try {
-                    fos.close();
-                } catch (IOException e) {}
-            }
         }
+        return errors.isEmpty();
     }
 
     public boolean laden(String datei, List<GUIKnotenItem> hardwareItems, List<GUIKabelItem> kabelItems,
@@ -214,6 +264,8 @@ public class SzenarioVerwaltung extends Observable implements I18n {
         }
 
         if (erfolg) {
+            lastSavedPath = null;
+            lastSavedDigest = null;
             setCurrentFile(datei, false);
         }
 
@@ -222,6 +274,11 @@ public class SzenarioVerwaltung extends Observable implements I18n {
 
     public void setCurrentFile(String scenarioPath, boolean changeStatus) {
         pfad = scenarioPath;
+        try {
+            Path target = scenarioPath == null ? null : Path.of(scenarioPath).toAbsolutePath().normalize();
+            currentDigest = target == null ? null : (target.equals(lastSavedPath) ? lastSavedDigest : AtomicFiles.digest(target));
+        }
+        catch (IOException exception) { currentDigest = null; LOG.warn("Cannot fingerprint scenario", exception); }
         geaendert = changeStatus;
 
         this.setChanged();
@@ -364,10 +421,11 @@ public class SzenarioVerwaltung extends Observable implements I18n {
         try {
             out = new FileOutputStream(zipDatei);
             zipOut = new ZipOutputStream(out);
-            schreibeZipDatei(zipOut, ordner.getName() + "/", ordner.getAbsolutePath());
+            boolean written = schreibeZipDatei(zipOut, ordner.getName() + "/", ordner.getAbsolutePath());
             try {
                 zipOut.close();
                 out.close();
+                if (!written) return false;
             } catch (IOException e) {
                 LOG.debug("", e);
                 return false;
@@ -555,14 +613,15 @@ public class SzenarioVerwaltung extends Observable implements I18n {
         if (!quellOrdner.exists())
             return false;
 
-        if (!zielOrdner.exists())
-            zielOrdner.mkdirs();
-        for (File file : quellOrdner.listFiles()) {
+        if (!zielOrdner.exists() && !zielOrdner.mkdirs()) return false;
+        File[] files = quellOrdner.listFiles();
+        if (files == null) return false;
+        for (File file : files) {
             if (file.isDirectory()) {
                 tmp = new File(zielOrdner.getAbsolutePath() + "/" + file.getName());
-                kopiereVerzeichnis(file.getAbsolutePath(), tmp.getAbsolutePath());
+                if (!kopiereVerzeichnis(file.getAbsolutePath(), tmp.getAbsolutePath())) return false;
             } else
-                kopiereDatei(file.getAbsolutePath(), zielOrdner.getAbsolutePath() + "/" + file.getName());
+                if (!kopiereDatei(file.getAbsolutePath(), zielOrdner.getAbsolutePath() + "/" + file.getName())) return false;
 
         }
 

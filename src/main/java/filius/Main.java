@@ -59,6 +59,9 @@ import filius.rahmenprogramm.I18n;
 import filius.rahmenprogramm.IconMode;
 import filius.rahmenprogramm.Information;
 import filius.rahmenprogramm.SzenarioVerwaltung;
+import filius.rahmenprogramm.AtomicFiles;
+import filius.rahmenprogramm.SessionRecovery;
+import javax.swing.JOptionPane;
 
 /**
  * In dieser Klasse wird die Anwendung gestartet und beendet. Das wird in den entsprechenden statischen Methoden
@@ -189,6 +192,7 @@ public class Main implements I18n {
         } // sleep until 1s is over
         splashScreen.setAlwaysOnTop(false);
         splashScreen.setVisible(false);
+        SessionRecovery.start();
     }
 
     /**
@@ -208,39 +212,51 @@ public class Main implements I18n {
      * </ol>
      */
     public static void beenden() {
+        try {
+            closeSafely();
+        } catch (Exception exception) {
+            LOG.error("Closing failed; keeping project open", exception);
+            JMainFrame.getJMainFrame().setVisible(true);
+            JOptionPane.showMessageDialog(JMainFrame.getJMainFrame(),
+                    "Filius konnte nicht sicher beendet werden. Das Projekt bleibt geoeffnet.\n"
+                    + exception.getMessage(), "Filius", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private static void closeSafely() throws IOException {
         LOG.debug("beenden");
         Object[] programmKonfig;
-        boolean abbruch = false;
 
         GUIContainer.getGUIContainer().getMenu().selectMode(GUIMainMenu.MODUS_ENTWURF);
 
         if (SzenarioVerwaltung.getInstance().istGeaendert()) {
-            // entscheidung = JOptionPane.showConfirmDialog(JMainFrame.getJMainFrame(), messages.getString("main_msg1"),
-            // messages.getString("main_msg2"), JOptionPane.YES_NO_OPTION);
-            // abbruch = entscheidung != JOptionPane.YES_OPTION;
-            SzenarioVerwaltung.getInstance().speichern(
-                    Information.getInformation().getArbeitsbereichPfad() + Information.FILENAME_EDITED_SZENARIO,
-                    GUIContainer.getGUIContainer().getKnotenItems(), GUIContainer.getGUIContainer().getCableItems(),
-                    GUIContainer.getGUIContainer().getDocuItems());
+            SessionRecovery.checkpoint();
+            int decision = JOptionPane.showConfirmDialog(JMainFrame.getJMainFrame(),
+                    "Aenderungen vor dem Beenden speichern?", "Filius", JOptionPane.YES_NO_CANCEL_OPTION);
+            if (decision == JOptionPane.CANCEL_OPTION || decision == JOptionPane.CLOSED_OPTION) return;
+            if (decision == JOptionPane.YES_OPTION && !GUIContainer.getGUIContainer().getMenu().saveScenario()) return;
         }
-        if (!abbruch) {
+        {
             programmKonfig = new Object[8];
             programmKonfig[0] = JMainFrame.getJMainFrame().getBounds();
             programmKonfig[1] = SzenarioVerwaltung.getInstance().holePfad();
             programmKonfig[2] = Information.getInformation().getLocaleOrDefault().getLanguage();
             programmKonfig[3] = Information.getInformation().getLocaleOrDefault().getCountry();
             programmKonfig[4] = Information.getInformation().getLastOpenedDirectory();
-            programmKonfig[5] = SzenarioVerwaltung.getInstance().istGeaendert();
+            // Legacy shared recovery file is no longer written by this version.
+            programmKonfig[5] = false;
             programmKonfig[6] = Information.getInformation().getIconMode().toString();
             programmKonfig[7] = Information.getInformation().isLayerVisualization();
 
             String applicationConfigPath = Information.getInformation().getArbeitsbereichPfad() + "konfig.xml";
-            try (FileOutputStream fos = new FileOutputStream(applicationConfigPath);
-                    XMLEncoder encoder = new XMLEncoder(new BufferedOutputStream(fos))) {
-                encoder.writeObject(programmKonfig);
-            } catch (Exception e) {
-                LOG.debug("", e);
-            }
+            AtomicFiles.replace(Paths.get(applicationConfigPath), null, temporary -> {
+                java.util.List<Exception> errors = new java.util.ArrayList<>();
+                try (XMLEncoder encoder = new XMLEncoder(new BufferedOutputStream(Files.newOutputStream(temporary)))) {
+                    encoder.setExceptionListener(errors::add);
+                    encoder.writeObject(programmKonfig);
+                }
+                if (!errors.isEmpty()) throw new IOException("Programmeinstellungen konnten nicht gespeichert werden.", errors.get(0));
+            });
             SzenarioVerwaltung.loescheVerzeichnisInhalt(Information.getInformation().getTempPfad());
             System.exit(0);
         }

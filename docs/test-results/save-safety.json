@@ -1,0 +1,14 @@
+[
+  {
+    "name": "failure-preservation-and-conflict",
+    "status": "PASS"
+  },
+  {
+    "name": "simultaneous-session-A",
+    "status": "PASS"
+  },
+  {
+    "name": "simultaneous-session-B",
+    "status": "PASS"
+  }
+]
