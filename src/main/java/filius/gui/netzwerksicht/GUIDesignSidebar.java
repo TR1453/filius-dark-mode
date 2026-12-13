@@ -95,6 +95,12 @@ public class GUIDesignSidebar extends GUISidebar {
                 GUIEvents.getGUIEvents().resetAndShowCablePreview(point.x,point.y);
             }
         });
+        newCableCursor.addMouseMotionListener(new MouseInputAdapter() {
+            public void mouseDragged(MouseEvent e) {
+                GUIContainer gui=GUIContainer.getGUIContainer();
+                if(gui.getKabelvorschau().isVisible())gui.positionCablePreview(gui.workspacePoint(e));
+            }
+        });
     }
 
     @Override

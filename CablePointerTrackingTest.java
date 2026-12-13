@@ -33,7 +33,8 @@ public class CablePointerTrackingTest {
                         check(gui.workspacePointFromScreen(screen).equals(logical),"Screen/scroll/menu/zoom conversion");
                         Component input=view.getComponent(0);
                         if(scale==1){var field=GUIContainer.class.getDeclaredField("designListenerPanel");field.setAccessible(true);input=(Component)field.get(gui);}
-                        input.dispatchEvent(new MouseEvent(input,MouseEvent.MOUSE_MOVED,0,0,pixel.x,pixel.y,0,false));
+                        int eventId=at.x==180?MouseEvent.MOUSE_DRAGGED:MouseEvent.MOUSE_MOVED;
+                        input.dispatchEvent(new MouseEvent(input,eventId,0,eventId==MouseEvent.MOUSE_DRAGGED?InputEvent.BUTTON1_DOWN_MASK:0,pixel.x,pixel.y,0,false));
                         JSidebarButton end=gui.getZiel2Label();
                         check(new Point(end.getX()+end.getWidth()/2,end.getY()+end.getHeight()/2).equals(logical),"Cable endpoint tracks pointer at "+scale);
                         Point preview=gui.getKabelvorschau().getLocation();
@@ -41,6 +42,13 @@ public class CablePointerTrackingTest {
                         check(preview.x<logical.x && preview.y<logical.y,"Plug tip anchored rather than preview top-left");
                         previousPointer=logical;previousPreview=preview;
                     }
+                    var cursorField=GUIDesignSidebar.class.getDeclaredField("newCableCursor");cursorField.setAccessible(true);
+                    Component palette=(Component)cursorField.get(gui.getSidebar());
+                    Point palettePoint=SwingUtilities.convertPoint(viewport,210,120,palette);
+                    Point expected=gui.workspacePoint(new MouseEvent(palette,MouseEvent.MOUSE_DRAGGED,0,InputEvent.BUTTON1_DOWN_MASK,palettePoint.x,palettePoint.y,0,false));
+                    palette.dispatchEvent(new MouseEvent(palette,MouseEvent.MOUSE_DRAGGED,0,InputEvent.BUTTON1_DOWN_MASK,palettePoint.x,palettePoint.y,0,false));
+                    JSidebarButton end=gui.getZiel2Label();
+                    check(new Point(end.getX()+end.getWidth()/2,end.getY()+end.getHeight()/2).equals(expected),"Palette drag tracks pointer at "+scale);
                     GUIEvents.getGUIEvents().resetAndHideCablePreview();
                 }
                 for(Window window:Window.getWindows())window.dispose();

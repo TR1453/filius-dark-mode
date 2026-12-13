@@ -258,6 +258,8 @@ public class GUIContainer implements Serializable, I18n {
             available,icon,text,preview.getIconTextGap());
         preview.setBounds(point.x-icon.x-Math.max(0,icon.width-5),point.y-icon.y-Math.max(0,icon.height-8),w,h);
         if(ziel2Label!=null)ziel2Label.setLocation(point.x-ziel2Label.getWidth()/2,point.y-ziel2Label.getHeight()/2);
+        if(kabelPanelVorschau!=null)kabelPanelVorschau.updateBounds();
+        zoomView.repaint();
     }
 
     private boolean overWorkspace(MouseEvent event) {
@@ -451,6 +453,11 @@ public class GUIContainer implements Serializable, I18n {
         designListenerPanel.addMouseMotionListener(new MouseInputAdapter() {
             public void mouseDragged(MouseEvent e) {
                 if (activeSite == GUIMainMenu.MODUS_ENTWURF) {
+                    if (designCablePreview.isVisible()) {
+                        positionCablePreview(new Point(e.getX(),e.getY()));
+                        GUIEvents.getGUIEvents().updateGatewayPort(e.getX(),e.getY());
+                        return;
+                    }
                     GUIEvents.getGUIEvents().mausDragged(e);
                 }
             }
@@ -474,14 +481,8 @@ public class GUIContainer implements Serializable, I18n {
             public void mouseMoved(MouseEvent e) {
                 if (designCablePreview.isVisible()) {
                     positionCablePreview(new Point(e.getX(),e.getY()));
-                    if (kabelPanelVorschau != null) {
-                        kabelPanelVorschau.updateBounds();
-                    }
                     LOG.trace(e.getX() + " / " + e.getY());
                     GUIEvents.getGUIEvents().updateGatewayPort(e.getX(), e.getY());
-                    // This overlay moves in logical coordinates; invalidate the scaled view
-                    // explicitly, while passive hovering still needs no full repaint.
-                    zoomView.repaint();
                 }
             }
         });

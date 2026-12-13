@@ -35,6 +35,8 @@ Die Kabelvorschau berücksichtigt Bildschirmposition, Scrollen und Zoom. Ihre St
 
 Neue Prüfungen: `UndoRedoTest` mit 76 Prüfungen über fünf Zoomstufen, `UndoGestureTest` mit automatischen Verlaufseinträgen und einer mehrteiligen Mausbewegung sowie `CablePointerTrackingTest` mit 60 Positionsprüfungen einschließlich Scrollen und Menüleiste. `EditorResponsivenessTest` prüft die Wiederverwendung von Geräten und Bildern. `NetworkAndAppsTest` führt seine ICMP-Tests über per Undo wiederhergestellte Kabel aus.
 
+In darkmode.5 folgt die Kabelvorschau auch mit gedrückter Maustaste und beim Ziehen aus der Werkzeugleiste. Der Positionslauf umfasst jetzt 65 Prüfungen mit Bewegung, Ziehen, Scrollen und fünf Zoomstufen.
+
 ## Leistungskorrektur nach Schritt 1
 
 Der Dark-Mode-Aufbau hat für jedes hinzugefügte Oberflächenelement nochmals dessen gesamten Unterbaum eingefärbt. Ereignisse desselben Aufbauschritts werden nun gebündelt und verschachtelte Teilbäume nur einmal angepasst. Unveränderte Textauswahl- und Cursorfarben werden nicht erneut gesetzt. Im reproduzierbaren Test mit 81 verschachtelten Komponenten sank die Zahl der Farbzuweisungen von 3.240 auf 80.
