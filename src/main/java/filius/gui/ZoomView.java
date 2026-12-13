@@ -146,10 +146,12 @@ public final class ZoomView extends JComponent {
     }
     public void paintImmediately(int x, int y, int width, int height) {
         // Child dirty regions are expressed in logical coordinates, so redraw the physical view.
-        super.paintImmediately(0, 0, getWidth(), getHeight());
+        Rectangle visible = getVisibleRect();
+        super.paintImmediately(visible.x, visible.y, visible.width, visible.height);
     }
     public void repaint(long delay, int x, int y, int width, int height) {
-        super.repaint(delay, 0, 0, getWidth(), getHeight());
+        Rectangle visible = getVisibleRect();
+        super.repaint(delay, visible.x, visible.y, visible.width, visible.height);
     }
     protected void paintChildren(Graphics graphics) {
         Graphics2D scaled = (Graphics2D) graphics.create();
@@ -212,7 +214,8 @@ public final class ZoomView extends JComponent {
         }
         if (event.getID() == MouseEvent.MOUSE_RELEASED) pressed = null;
         event.consume();
-        repaint();
+        // Selection, cable previews and device movement already invalidate their changed
+        // components. A passive mouse move must not redraw the entire workspace.
     }
     private static Component mouseTarget(Component component, int x, int y) {
         if (!component.isVisible() || !component.contains(x, y)) return null;

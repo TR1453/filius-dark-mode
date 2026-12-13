@@ -24,3 +24,11 @@ Prüfungen: `WorkspaceNavigationTest` kontrolliert Mausanker, Scrollen und Versc
 ZIP und Installer wurden erfolgreich gebaut. Das frisch entpackte ZIP enthält das aktuelle JAR, Java und Lizenztexte; der native Starter legt sein eigenes portables Profil an. Der abschließende Quelltext-/Diff- und Protokollscan ergab keine neuen Fehler. Die Fehlermeldung im Negativtest einer alten inkompatiblen Zusatzanwendung ist erwartet und wird abgefangen. Bestehende Compilerhinweise auf veraltete APIs und ungeprüfte Typoperationen bleiben bestehen.
 
 Die Schritte 2 bis 5 sind noch offen. Dauerhaft gespeicherte freie Kabelknickpunkte werden ohne vorherige Klärung eines kompatiblen Formats nicht ergänzt.
+
+## Leistungskorrektur nach Schritt 1
+
+Der Dark-Mode-Aufbau hat für jedes hinzugefügte Oberflächenelement nochmals dessen gesamten Unterbaum eingefärbt. Ereignisse desselben Aufbauschritts werden nun gebündelt und verschachtelte Teilbäume nur einmal angepasst. Unveränderte Textauswahl- und Cursorfarben werden nicht erneut gesetzt. Im reproduzierbaren Test mit 81 verschachtelten Komponenten sank die Zahl der Farbzuweisungen von 3.240 auf 80.
+
+Die Zoom-Eingabe hat außerdem bei jeder Mausbewegung ein vollständiges Neuzeichnen angefordert. Jetzt lösen die tatsächlich geänderten Geräte, Auswahlrahmen und Kabelvorschauen das Neuzeichnen aus. Vollständige Korrekturzeichnungen beschränken sich auf den sichtbaren Ausschnitt. Bei 100 Mausbewegungen ohne sichtbare Änderung sank die Zahl dieser zusätzlichen Zeichenanforderungen von 100 auf null. Die gemessene Zeit eines einzelnen vollständigen Bildes blieb dabei ungefähr gleich; die Verbesserung besteht in der vermiedenen Mehrarbeit.
+
+`WorkspacePerformanceTest` prüft beide Ursachen. Die elf bestehenden Funktionsläufe sowie `WorkspaceNavigationTest` und `ModeShortcutTest` bestanden nach der Änderung, einschließlich Kabelverbindungen, Teil-Neuzeichnungen ohne Bildreste, Fenster, Dark-/Light-Wechsel und Zoom 50–300 Prozent. ZIP und Installer wurden neu gebaut; das entpackte ZIP enthält das korrigierte JAR und startet mit eigenem Datenordner. Der Fehlerscan enthält nur den bereits erwarteten Negativtest der inkompatiblen alten Zusatzanwendung. Keine Änderung am Projektformat.

@@ -18,6 +18,9 @@ public final class ThemeManager {
     private static final Color CANVAS = new Color(27, 31, 39);
     private static final Color TEXT = new Color(232, 237, 245);
     private static final Color ACCENT = new Color(117, 181, 255);
+    private static final Color SELECTION = new Color(57, 91, 134);
+    private static final java.util.Set<Component> pending = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+    private static boolean themeUpdateQueued;
     private ThemeManager() { }
 
     public static void initialize() {
@@ -31,10 +34,34 @@ public final class ThemeManager {
             else if (event instanceof ContainerEvent && event.getID() == ContainerEvent.COMPONENT_ADDED)
                 component = ((ContainerEvent) event).getChild();
             if (component != null) {
-                final Component target = component;
-                SwingUtilities.invokeLater(() -> apply(target));
+                queueThemeUpdate(component);
             }
         }, AWTEvent.WINDOW_EVENT_MASK | AWTEvent.CONTAINER_EVENT_MASK);
+    }
+
+    private static void queueThemeUpdate(Component component) {
+        synchronized (pending) {
+            pending.add(component);
+            if (themeUpdateQueued) return;
+            themeUpdateQueued = true;
+        }
+        SwingUtilities.invokeLater(() -> {
+            java.util.Set<Component> batch = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+            synchronized (pending) {
+                batch.addAll(pending);
+                pending.clear();
+                themeUpdateQueued = false;
+            }
+            // Construction emits an event for every child. Apply the finished tree once,
+            // rather than recursively recoloring its subtree again for every event.
+            for (Component target : batch) {
+                boolean covered = false;
+                for (Container parent = target.getParent(); parent != null; parent = parent.getParent()) {
+                    if (batch.contains(parent)) { covered = true; break; }
+                }
+                if (!covered) apply(target);
+            }
+        });
     }
 
     public static boolean isDark() { return dark; }
@@ -120,9 +147,11 @@ public final class ThemeManager {
         if (!(c.getForeground() instanceof ColorUIResource)) c.setForeground(foreground(c.getForeground()));
         if (c instanceof JTextComponent) {
             JTextComponent text = (JTextComponent) c;
-            text.setCaretColor(text.getForeground());
-            text.setSelectionColor(dark ? new Color(57, 91, 134) : UIManager.getColor("TextField.selectionBackground"));
-            text.setSelectedTextColor(dark ? Color.WHITE : UIManager.getColor("TextField.selectionForeground"));
+            if (!java.util.Objects.equals(text.getCaretColor(), text.getForeground())) text.setCaretColor(text.getForeground());
+            Color selection = dark ? SELECTION : UIManager.getColor("TextField.selectionBackground");
+            Color selectedText = dark ? Color.WHITE : UIManager.getColor("TextField.selectionForeground");
+            if (!java.util.Objects.equals(text.getSelectionColor(), selection)) text.setSelectionColor(selection);
+            if (!java.util.Objects.equals(text.getSelectedTextColor(), selectedText)) text.setSelectedTextColor(selectedText);
         }
         if (c instanceof JComponent && ((JComponent)c).getBorder() instanceof TitledBorder) {
             TitledBorder border = (TitledBorder)((JComponent)c).getBorder();
