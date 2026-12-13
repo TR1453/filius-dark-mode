@@ -91,8 +91,8 @@ public class GUIDesignSidebar extends GUISidebar {
 
         newCableCursor.addMouseListener(new MouseInputAdapter() {
             public void mousePressed(MouseEvent e) {
-                GUIEvents.getGUIEvents().resetAndShowCablePreview(
-                        e.getX() - GUIContainer.getGUIContainer().getSidebarScrollpane().getWidth(), e.getY());
+                java.awt.Point point=GUIContainer.getGUIContainer().workspacePoint(e);
+                GUIEvents.getGUIEvents().resetAndShowCablePreview(point.x,point.y);
             }
         });
     }

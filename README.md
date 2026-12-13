@@ -12,6 +12,7 @@ Inoffizielle Anpassung von **Filius 2.14.0** mit Dark Mode, Zoom und einem schwa
 - Lesbare Texte in farbigen Dokumentationskästen und im simulierten Webbrowser.
 - Zoom von 50 bis 300 Prozent: **Strg + Mausrad**, **Strg + Plus**, **Strg + Minus**, **Strg + 0** zum Zurücksetzen.
 - Arbeitsfläche mit **Leertaste + Ziehen** verschieben; **Strg + 1/2/3** wechselt Entwurf, Aktion und Dokumentation.
+- **Strg + Z / Strg + Y** oder „Bearbeiten“: Geräte, Kabel, Verschiebungen und Geräteeinstellungen rückgängig machen/wiederholen. Bis zu 100 Änderungen je geöffnetem Projekt; nach Neu/Öffnen beginnt ein neuer Verlauf.
 - Korrigierte Klick- und Ablagekoordinaten beim Verbinden, Verschieben, Scrollen und Zoomen; Neuzeichnen ohne alte Bildreste.
 - Mehrere Icon-Größen für Fenster und Windows-Dateizuordnungen.
 - Skript zur Aktualisierung einer vorhandenen Windows-Dateizuordnung, damit `.fls`-Dateien direkt diese Version öffnen.
@@ -20,9 +21,11 @@ Inoffizielle Anpassung von **Filius 2.14.0** mit Dark Mode, Zoom und einem schwa
 
 ### Windows-Setup (empfohlen)
 
-[**Filius Dark Mode als EXE herunterladen**](https://github.com/TR1453/filius-dark-mode/releases/download/v2.14.0-darkmode.3/Filius-Dark-Mode-Setup-2.14.0.exe)
+[**Filius Dark Mode als EXE herunterladen**](https://github.com/TR1453/filius-dark-mode/releases/download/v2.14.0-darkmode.4/Filius-Dark-Mode-Setup-2.14.0.exe)
 
 Die EXE installiert Filius Dark Mode für den aktuellen Benutzer und legt Verknüpfungen auf dem Desktop und im Startmenü an. **Java-Laufzeit und Bibliotheken sind enthalten; eine vorhandene Java- oder Filius-Installation ist nicht erforderlich.** Benötigt Windows x64. Die Originalinstallation bleibt erhalten.
+
+[**Portable Version als ZIP herunterladen**](https://github.com/TR1453/filius-dark-mode/releases/download/v2.14.0-darkmode.4/Filius-Dark-Mode-Portable-Windows-x64.zip): vollständig in einen beschreibbaren Ordner entpacken und `Filius-Dark-Mode.exe` starten. Java ist enthalten; Einstellungen und Wiederherstellungen liegen im mitgeführten Ordner `data\.filius`.
 
 Für `.fls` steht anschließend „Filius Dark Mode“ unter „Öffnen mit“ zur Verfügung. Falls Windows eine andere Standardanwendung verwendet, die installierte `Filius-Dark-Mode.exe` unter `%LOCALAPPDATA%\Programs\Filius Dark Mode` auswählen und als Standard festlegen.
 

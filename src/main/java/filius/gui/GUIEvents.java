@@ -390,6 +390,7 @@ public class GUIEvents implements I18n {
         pseudoItem.setImageLabel(GUIContainer.getGUIContainer().getZiel2Label());
 
         GUIContainer.getGUIContainer().getZiel2Label().setBounds(currentPosX, currentPosY, 8, 8);
+        GUIContainer.getGUIContainer().positionCablePreview(new java.awt.Point(currentPosX,currentPosY));
         kabelPanelVorschau.setZiel2(pseudoItem);
         kabelPanelVorschau.setVisible(true);
         GUIContainer.getGUIContainer().setKabelPanelVorschau(kabelPanelVorschau);
@@ -556,7 +557,7 @@ public class GUIEvents implements I18n {
 
     private void showCableToolPanel(int currentPosX, int currentPosY) {
         JSidebarButton cablePreview = GUIContainer.getGUIContainer().getKabelvorschau();
-        cablePreview.setBounds(currentPosX, currentPosY, cablePreview.getWidth(), cablePreview.getHeight());
+        GUIContainer.getGUIContainer().positionCablePreview(new java.awt.Point(currentPosX,currentPosY));
         cablePreview.setVisible(true);
     }
 

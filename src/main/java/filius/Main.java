@@ -193,6 +193,7 @@ public class Main implements I18n {
         splashScreen.setAlwaysOnTop(false);
         splashScreen.setVisible(false);
         SessionRecovery.start();
+        filius.gui.EditorHistory.start();
     }
 
     /**

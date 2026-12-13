@@ -103,6 +103,7 @@ public class JHostKonfiguration extends JKonfiguration implements I18n {
     }
 
     private void aenderungenAnnehmen() {
+        if (updatingAttributes) return;
         Host host;
         Betriebssystem bs;
 
@@ -520,7 +521,11 @@ public class JHostKonfiguration extends JKonfiguration implements I18n {
         ueberpruefen(EingabenUeberpruefung.musterSubNetz, netzmaske);
     }
 
+    private boolean updatingAttributes;
     public void updateAttribute() {
+        if (updatingAttributes) return;
+        updatingAttributes = true;
+        try {
         if (holeHardware() != null) {
             Host host = (Host) holeHardware();
             name.setText(host.holeAnzeigeName());
@@ -559,6 +564,7 @@ public class JHostKonfiguration extends JKonfiguration implements I18n {
         } else {
             LOG.debug("GUIRechnerKonfiguration: keine Hardware-Komponente vorhanden");
         }
+        } finally { updatingAttributes = false; }
     }
 
     private void updateWifiConnection() {

@@ -16,10 +16,10 @@ RequestExecutionLevel user
 SetCompressor /SOLID lzma
 Icon "${STAGE}\filius-dark.ico"
 UninstallIcon "${STAGE}\filius-dark.ico"
-VIProductVersion "2.14.0.3"
+VIProductVersion "2.14.0.4"
 VIAddVersionKey /LANG=1031 "ProductName" "Filius Dark Mode"
 VIAddVersionKey /LANG=1031 "FileDescription" "Filius Dark Mode Setup"
-VIAddVersionKey /LANG=1031 "FileVersion" "2.14.0.3"
+VIAddVersionKey /LANG=1031 "FileVersion" "2.14.0.4"
 VIAddVersionKey /LANG=1031 "LegalCopyright" "Filius contributors; GPLv2 or GPLv3"
 !define MUI_ABORTWARNING
 !define MUI_ICON "${STAGE}\filius-dark.ico"
@@ -57,7 +57,7 @@ Section "Filius Dark Mode"
     CreateShortCut "$SMPROGRAMS\Filius Dark Mode\Filius Dark Mode.lnk" "$INSTDIR\Filius-Dark-Mode.exe" "" "$INSTDIR\filius-dark.ico"
     CreateShortCut "$DESKTOP\Filius Dark Mode.lnk" "$INSTDIR\Filius-Dark-Mode.exe" "" "$INSTDIR\filius-dark.ico"
     WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\FiliusDarkMode" "DisplayName" "Filius Dark Mode"
-    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\FiliusDarkMode" "DisplayVersion" "2.14.0.3"
+    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\FiliusDarkMode" "DisplayVersion" "2.14.0.4"
     WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\FiliusDarkMode" "UninstallString" '$\"$INSTDIR\Uninstall.exe$\"'
     WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\FiliusDarkMode" "InstallLocation" "$INSTDIR"
     WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\FiliusDarkMode" "DisplayIcon" "$INSTDIR\filius-dark.ico"

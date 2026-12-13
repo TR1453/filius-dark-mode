@@ -43,6 +43,18 @@ public class WorkspaceNavigationTest {
                 view.setPanning(false);
             }
             view.setZoom(1);check(!view.getComponent(0).isVisible(),"Native input restored at 100 percent");
+            JScrollPane other=new JScrollPane();
+            for(int cycle=0;cycle<6;cycle++) {
+                JScrollPane active=cycle%2==0?other:pane, inactive=cycle%2==0?pane:other;
+                active.setViewportView(view);frame.setContentPane(active);frame.validate();
+                inactive.updateUI();active.updateUI();view.setZoom(1.25);
+                active.getViewport().setViewPosition(new Point(200,100));
+                active.dispatchEvent(new MouseWheelEvent(active,MouseEvent.MOUSE_WHEEL,0,InputEvent.CTRL_DOWN_MASK,140,110,0,false,MouseWheelEvent.WHEEL_UNIT_SCROLL,3,-1));
+                check(Math.abs(view.getZoom()-1.5)<.001,"One zoom step after workspace reparent/UI update");
+                int before=active.getViewport().getViewPosition().y;
+                active.dispatchEvent(new MouseWheelEvent(active,MouseEvent.MOUSE_WHEEL,0,0,140,110,0,false,MouseWheelEvent.WHEEL_UNIT_SCROLL,3,1));
+                check(active.getViewport().getViewPosition().y>before,"Normal wheel survives mode changes");
+            }
             frame.dispose();
             System.out.println("PASS: pointer-anchored Ctrl-wheel, normal scrolling and model-safe panning at 50/100/125/200/300 percent");
         });System.exit(0);

@@ -25,6 +25,16 @@ ZIP und Installer wurden erfolgreich gebaut. Das frisch entpackte ZIP enthält d
 
 Die Schritte 2 bis 5 sind noch offen. Dauerhaft gespeicherte freie Kabelknickpunkte werden ohne vorherige Klärung eines kompatiblen Formats nicht ergänzt.
 
+## Ergänzungen in darkmode.4
+
+Undo/Redo aus Schritt 4 ist umgesetzt: Strg+Z/Strg+Y und das Menü „Bearbeiten“ verwalten bis zu 100 Änderungen im Arbeitsspeicher. Erfasst werden Geräte und Kabel hinzufügen/löschen, Positionen, Dokumentation und skalare Geräteeinstellungen einschließlich IP, Maske, Gateway, Router-Anschlüssen und DHCP-Bereich. Ein Verschieben über mehrere Mausereignisse bildet einen Schritt. Neue Änderungen verwerfen den Wiederholen-Zweig; Neu/Öffnen leert den Verlauf. Simulation und Inhalte der virtuellen Dateisysteme sind kein Bestandteil dieses Verlaufs. Die übrigen Erweiterungen der Schritte 2 bis 5 bleiben offen.
+
+Weitere Leistungskorrektur: Unveränderte Gerätebilder werden wiederverwendet; ein unverändertes Netzwerk und seine Dokumentation werden nicht aus dem Komponentenbaum entfernt und erneut hinzugefügt. Normale Aktualisierungen installieren das Look-and-Feel nicht erneut. Das Aktualisieren der Host-Eingabefelder löst keine erneute Übernahme über die SSID-Auswahl aus. Im lokalen Test mit 30 Geräten sank eine unveränderte Topologie-Aktualisierung von rund 2,20 auf 0,16 ms; die wiederholten Komponenten-Einfügungen sanken von 450 auf null bei 15 Aktualisierungen. Diese Messung beschreibt diesen Test, keine garantierte Beschleunigung aller Abläufe.
+
+Die Kabelvorschau berücksichtigt Bildschirmposition, Scrollen und Zoom. Ihre Steckerspitze und das freie Linienende sind am Mauspunkt ausgerichtet. Die bewegte Vorschau fordert ihre notwendige Neuzeichnung ausdrücklich an. Beim Wechsel zwischen Entwurfs- und Aktionsansicht werden Mausrad-Listener sauber umgehängt.
+
+Neue Prüfungen: `UndoRedoTest` mit 76 Prüfungen über fünf Zoomstufen, `UndoGestureTest` mit automatischen Verlaufseinträgen und einer mehrteiligen Mausbewegung sowie `CablePointerTrackingTest` mit 60 Positionsprüfungen einschließlich Scrollen und Menüleiste. `EditorResponsivenessTest` prüft die Wiederverwendung von Geräten und Bildern. `NetworkAndAppsTest` führt seine ICMP-Tests über per Undo wiederhergestellte Kabel aus.
+
 ## Leistungskorrektur nach Schritt 1
 
 Der Dark-Mode-Aufbau hat für jedes hinzugefügte Oberflächenelement nochmals dessen gesamten Unterbaum eingefärbt. Ereignisse desselben Aufbauschritts werden nun gebündelt und verschachtelte Teilbäume nur einmal angepasst. Unveränderte Textauswahl- und Cursorfarben werden nicht erneut gesetzt. Im reproduzierbaren Test mit 81 verschachtelten Komponenten sank die Zahl der Farbzuweisungen von 3.240 auf 80.

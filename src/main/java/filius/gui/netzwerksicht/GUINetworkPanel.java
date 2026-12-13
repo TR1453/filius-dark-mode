@@ -44,6 +44,10 @@ import filius.rahmenprogramm.Information;
 public class GUINetworkPanel extends GUIMainArea {
 
     private static final long serialVersionUID = 1L;
+    private static final java.util.Map<String, ImageIcon> ICONS = new java.util.HashMap<>();
+    private ImageIcon icon(String path) {
+        return ICONS.computeIfAbsent(path, key -> new ImageIcon(getClass().getResource("/" + key)));
+    }
 
     public GUINetworkPanel(int width, int height) {
         setLayout(null);
@@ -53,7 +57,11 @@ public class GUINetworkPanel extends GUIMainArea {
     }
 
     public void updateViewport(List<GUIKnotenItem> knoten, List<GUIKabelItem> kabel) {
-        removeAll();
+        java.util.List<java.awt.Component> expected = new java.util.ArrayList<>();
+        for (GUIKnotenItem item : knoten) expected.add(item.getImageLabel());
+        for (GUIKabelItem cable : kabel) expected.add(cable.getKabelpanel());
+        boolean rebuild = !java.util.Arrays.equals(getComponents(), expected.toArray(new java.awt.Component[0]));
+        if (rebuild) removeAll();
 
         for (GUIKnotenItem tempitem : knoten) {
             Knoten tempKnoten = tempitem.getKnoten();
@@ -65,7 +73,8 @@ public class GUINetworkPanel extends GUIMainArea {
             templabel.setSelektiert(false);
             // When the text is changed, the location is recomputed so that the icon does not move (which might happen
             // when the text is wider than the icon)
-            templabel.setTextAndUpdateLocation(tempKnoten.holeAnzeigeName());
+            if (!java.util.Objects.equals(templabel.getText(), tempKnoten.holeAnzeigeName()))
+                templabel.setTextAndUpdateLocation(tempKnoten.holeAnzeigeName());
             templabel.setTyp(tempKnoten.holeHardwareTyp());
             if (tempitem.getKnoten() instanceof InternetKnoten) {
                 templabel.updateTooltip((InternetKnoten) tempitem.getKnoten());
@@ -73,32 +82,31 @@ public class GUINetworkPanel extends GUIMainArea {
             IconMode mode = Information.getInformation().getIconMode();
             if (tempitem.getKnoten() instanceof Switch) {
                 if (((Switch) tempitem.getKnoten()).isCloud())
-                    templabel.setIcon(new ImageIcon(getClass().getResource("/" + GUIDesignSidebar.SWITCH_CLOUD)));
+                    templabel.setIcon(icon(GUIDesignSidebar.SWITCH_CLOUD));
                 else
                     templabel.setIcon(
-                            new ImageIcon(getClass().getResource("/" + GUIDesignSidebar.SWITCH + mode.suffix())));
+                            icon(GUIDesignSidebar.SWITCH + mode.suffix()));
             } else if (tempitem.getKnoten() instanceof Vermittlungsrechner) {
-                templabel.setIcon(new ImageIcon(
-                        getClass().getResource("/" + GUIDesignSidebar.VERMITTLUNGSRECHNER + mode.suffix())));
+                templabel.setIcon(icon(GUIDesignSidebar.VERMITTLUNGSRECHNER + mode.suffix()));
             } else if (tempitem.getKnoten() instanceof Rechner) {
                 templabel
-                        .setIcon(new ImageIcon(getClass().getResource("/" + GUIDesignSidebar.RECHNER + mode.suffix())));
+                        .setIcon(icon(GUIDesignSidebar.RECHNER + mode.suffix()));
             } else if (tempitem.getKnoten() instanceof Notebook) {
                 templabel.setIcon(
-                        new ImageIcon(getClass().getResource("/" + GUIDesignSidebar.NOTEBOOK + mode.suffix())));
+                        icon(GUIDesignSidebar.NOTEBOOK + mode.suffix()));
             } else if (tempitem.getKnoten() instanceof Modem) {
-                templabel.setIcon(new ImageIcon(getClass().getResource("/" + GUIDesignSidebar.MODEM + mode.suffix())));
+                templabel.setIcon(icon(GUIDesignSidebar.MODEM + mode.suffix()));
             } else if (tempitem.getKnoten() instanceof Gateway) {
                 templabel
-                        .setIcon(new ImageIcon(getClass().getResource("/" + GUIDesignSidebar.GATEWAY + mode.suffix())));
+                        .setIcon(icon(GUIDesignSidebar.GATEWAY + mode.suffix()));
             }
 
             templabel.setBounds(tempitem.getImageLabel().getBounds());
-            add(templabel);
+            if (rebuild) add(templabel);
         }
 
         for (GUIKabelItem tempcable : kabel) {
-            add(tempcable.getKabelpanel());
+            if (rebuild) add(tempcable.getKabelpanel());
         }
     }
 }

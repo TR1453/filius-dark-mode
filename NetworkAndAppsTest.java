@@ -40,6 +40,10 @@ public class NetworkAndAppsTest {
         FullWorkflowTest.click(b);FullWorkflowTest.click(middle);
         GUIEvents.getGUIEvents().resetAndHideCablePreview();
         if(gui.getCableItems().size()!=2)throw new AssertionError("Two cables not created through GUI tool");
+        EditorHistory.getInstance().capture();
+        GUIEvents.getGUIEvents().removeConnection(gui.getCableItems().get(0));
+        EditorHistory.getInstance().capture();EditorHistory.getInstance().undo();
+        if(gui.getCableItems().size()!=2)throw new AssertionError("Undo did not restore cable before ICMP test");
         gui.getMenu().selectMode(GUIMainMenu.MODUS_AKTION);
     }
     static void ping(String label,String dest) throws Exception {

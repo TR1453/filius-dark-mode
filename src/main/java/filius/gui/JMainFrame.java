@@ -88,6 +88,16 @@ public class JMainFrame extends javax.swing.JFrame implements WindowListener, Ob
                     return true;
                 }
                 int zoomAction = ZoomView.shortcut(e);
+                if (e.getID() == KeyEvent.KEY_PRESSED && e.isControlDown() && !e.isAltDown()
+                        && (e.getKeyCode() == KeyEvent.VK_Z || e.getKeyCode() == KeyEvent.VK_Y)
+                        && e.getSource() instanceof Component
+                        && javax.swing.SwingUtilities.getWindowAncestor((Component)e.getSource()) == JMainFrame.this
+                        && EditorHistory.getInstance() != null
+                        && GUIContainer.getGUIContainer().getActiveSite() != GUIMainMenu.MODUS_AKTION) {
+                    if (e.getKeyCode() == KeyEvent.VK_Z) EditorHistory.getInstance().undo();
+                    else EditorHistory.getInstance().redo();
+                    return true;
+                }
                 if (zoomAction != 0 && e.getSource() instanceof Component
                         && javax.swing.SwingUtilities.getWindowAncestor((Component)e.getSource()) == JMainFrame.this) {
                     GUIContainer.getGUIContainer().changeZoom(zoomAction);
@@ -316,11 +326,8 @@ public class JMainFrame extends javax.swing.JFrame implements WindowListener, Ob
         if (GUIContainer.getGUIContainer().getKabelvorschau().isVisible()) {
             GUIEvents.getGUIEvents().resetAndHideCablePreview();
         } else {
-            int currentPosX = (int) (MouseInfo.getPointerInfo().getLocation().getX()
-                    - GUIContainer.getGUIContainer().getDesignpanel().getLocationOnScreen().getX());
-            int currentPosY = (int) (MouseInfo.getPointerInfo().getLocation().getY()
-                    - GUIContainer.getGUIContainer().getDesignpanel().getLocationOnScreen().getY());
-            GUIEvents.getGUIEvents().resetAndShowCablePreview(currentPosX, currentPosY);
+            java.awt.Point point=GUIContainer.getGUIContainer().workspacePointFromScreen(MouseInfo.getPointerInfo().getLocation());
+            GUIEvents.getGUIEvents().resetAndShowCablePreview(point.x,point.y);
         }
     }
 

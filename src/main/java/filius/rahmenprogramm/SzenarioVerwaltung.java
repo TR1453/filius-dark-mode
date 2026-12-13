@@ -89,6 +89,7 @@ public class SzenarioVerwaltung extends Observable implements I18n {
 
         setChanged();
         notifyObservers();
+        filius.gui.EditorHistory.resetIfStarted();
     }
 
     public void setzeGeaendert() {
@@ -267,6 +268,7 @@ public class SzenarioVerwaltung extends Observable implements I18n {
             lastSavedPath = null;
             lastSavedDigest = null;
             setCurrentFile(datei, false);
+            filius.gui.EditorHistory.resetIfStarted();
         }
 
         return erfolg;

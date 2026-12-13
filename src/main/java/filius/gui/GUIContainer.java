@@ -235,9 +235,29 @@ public class GUIContainer implements Serializable, I18n {
      * 
      * @author Johannes Bade & Thomas Gerding
      */
-    private Point workspacePoint(MouseEvent event) {
+    public Point workspacePoint(MouseEvent event) {
         Point pixel = SwingUtilities.convertPoint(event.getComponent(), event.getPoint(), zoomView);
         return new Point(zoomView.logical(pixel.x), zoomView.logical(pixel.y));
+    }
+
+    public Point workspacePointFromScreen(Point screen) {
+        Point pixel=new Point(screen);
+        SwingUtilities.convertPointFromScreen(pixel,zoomView);
+        return new Point(zoomView.logical(pixel.x),zoomView.logical(pixel.y));
+    }
+
+    /** Anchor the plug tip, and the temporary cable endpoint, at the same logical pointer position. */
+    public void positionCablePreview(Point point) {
+        JSidebarButton preview=designCablePreview;
+        int w=preview.getWidth(),h=preview.getHeight();
+        java.awt.Insets insets=preview.getInsets();
+        Rectangle available=new Rectangle(insets.left,insets.top,Math.max(0,w-insets.left-insets.right),Math.max(0,h-insets.top-insets.bottom));
+        Rectangle icon=new Rectangle(),text=new Rectangle();
+        SwingUtilities.layoutCompoundLabel(preview,preview.getFontMetrics(preview.getFont()),preview.getText(),preview.getIcon(),
+            preview.getVerticalAlignment(),preview.getHorizontalAlignment(),preview.getVerticalTextPosition(),preview.getHorizontalTextPosition(),
+            available,icon,text,preview.getIconTextGap());
+        preview.setBounds(point.x-icon.x-Math.max(0,icon.width-5),point.y-icon.y-Math.max(0,icon.height-8),w,h);
+        if(ziel2Label!=null)ziel2Label.setLocation(point.x-ziel2Label.getWidth()/2,point.y-ziel2Label.getHeight()/2);
     }
 
     private boolean overWorkspace(MouseEvent event) {
@@ -453,16 +473,15 @@ public class GUIContainer implements Serializable, I18n {
         designListenerPanel.addMouseMotionListener(new MouseInputAdapter() {
             public void mouseMoved(MouseEvent e) {
                 if (designCablePreview.isVisible()) {
-                    designCablePreview.setBounds(e.getX(), e.getY(), designCablePreview.getWidth(),
-                            designCablePreview.getHeight());
-                    if (ziel2Label != null) {
-                        ziel2Label.setLocation(e.getX(), e.getY());
-                    }
+                    positionCablePreview(new Point(e.getX(),e.getY()));
                     if (kabelPanelVorschau != null) {
                         kabelPanelVorschau.updateBounds();
                     }
                     LOG.trace(e.getX() + " / " + e.getY());
                     GUIEvents.getGUIEvents().updateGatewayPort(e.getX(), e.getY());
+                    // This overlay moves in logical coordinates; invalidate the scaled view
+                    // explicitly, while passive hovering still needs no full repaint.
+                    zoomView.repaint();
                 }
             }
         });
@@ -740,13 +759,15 @@ public class GUIContainer implements Serializable, I18n {
     public void updateViewport() {
         LOG.trace("INVOKED (" + this.hashCode() + ") " + getClass() + " (GUIContainer), updateViewport()");
         networkPanel.updateViewport(nodeItems, cableItems);
-        networkPanel.updateUI();
+        networkPanel.revalidate();
+        networkPanel.repaint();
         if (activeSite == GUIMainMenu.MODUS_AKTION) {
             docuPanel.updateViewport(docuItems, false);
         } else {
             docuPanel.updateViewport(docuItems, activeSite == GUIMainMenu.MODUS_DOKUMENTATION);
         }
-        docuPanel.updateUI();
+        docuPanel.revalidate();
+        docuPanel.repaint();
     }
 
     /**
@@ -838,6 +859,7 @@ public class GUIContainer implements Serializable, I18n {
         JMainFrame.getJMainFrame().invalidate();
         JMainFrame.getJMainFrame().validate();
         updateViewport();
+        EditorHistory.refreshActionsIfStarted();
     }
 
     public List<GUIKabelItem> getCableItems() {

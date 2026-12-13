@@ -18,6 +18,9 @@ public final class ZoomView extends JComponent {
     private MouseWheelListener[] normalWheel = new MouseWheelListener[0];
     private double wheelRemainder;
     private final MouseWheelListener wheelHandler = this::wheelMoved;
+    private final java.beans.PropertyChangeListener wheelUiListener = event -> {
+        if (event.getSource() == wheelPane) wrapWheelListeners();
+    };
 
     public ZoomView(JComponent content) {
         this.content = content;
@@ -89,9 +92,15 @@ public final class ZoomView extends JComponent {
             ((JViewport)getParent()).setScrollMode(JViewport.SIMPLE_SCROLL_MODE);
             JScrollPane pane = (JScrollPane)SwingUtilities.getAncestorOfClass(JScrollPane.class, this);
             if (pane != null && pane != wheelPane) {
+                if (wheelPane != null) {
+                    wheelPane.removePropertyChangeListener("UI", wheelUiListener);
+                    wheelPane.removeMouseWheelListener(wheelHandler);
+                    for (MouseWheelListener listener : normalWheel) wheelPane.addMouseWheelListener(listener);
+                }
                 wheelPane = pane;
+                wheelRemainder = 0;
                 wrapWheelListeners();
-                pane.addPropertyChangeListener("UI", event -> wrapWheelListeners());
+                pane.addPropertyChangeListener("UI", wheelUiListener);
             }
         }
     }

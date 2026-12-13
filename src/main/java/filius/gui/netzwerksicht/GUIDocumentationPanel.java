@@ -62,6 +62,13 @@ public class GUIDocumentationPanel extends GUIMainArea {
     }
 
     public void updateViewport(List<GUIDocuItem> docuItems, boolean elementsEnabled) {
+        java.util.List<Component> expected = new java.util.ArrayList<>();
+        for (GUIDocuItem item : docuItems) if (item.getType() == GUIDocuItem.TEXT) expected.add(item.asDocuElement());
+        for (GUIDocuItem item : docuItems) if (item.getType() == GUIDocuItem.RECT) expected.add(item.asDocuElement());
+        if (java.util.Arrays.equals(getComponents(), expected.toArray(new Component[0]))) {
+            for (Component element : expected) element.setEnabled(elementsEnabled);
+            return;
+        }
         removeAll();
         for (GUIDocuItem item : docuItems) {
             if (item.getType() == GUIDocuItem.TEXT) {
