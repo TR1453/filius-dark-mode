@@ -10,7 +10,8 @@ Inoffizielle Anpassung von **Filius 2.14.0** mit Dark Mode, Zoom und einem schwa
 
 - Dunkle Oberflächen mit angepassten Schrift-, Auswahl- und Eingabefarben sowie gepunktetem Hintergrund.
 - Lesbare Texte in farbigen Dokumentationskästen und im simulierten Webbrowser.
-- Zoom von 50 bis 300 Prozent: **Strg + Plus**, **Strg + Minus**, **Strg + 0** zum Zurücksetzen.
+- Zoom von 50 bis 300 Prozent: **Strg + Mausrad**, **Strg + Plus**, **Strg + Minus**, **Strg + 0** zum Zurücksetzen.
+- Arbeitsfläche mit **Leertaste + Ziehen** verschieben; **Strg + 1/2/3** wechselt Entwurf, Aktion und Dokumentation.
 - Korrigierte Klick- und Ablagekoordinaten beim Verbinden, Verschieben, Scrollen und Zoomen; Neuzeichnen ohne alte Bildreste.
 - Mehrere Icon-Größen für Fenster und Windows-Dateizuordnungen.
 - Skript zur Aktualisierung einer vorhandenen Windows-Dateizuordnung, damit `.fls`-Dateien direkt diese Version öffnen.
@@ -55,7 +56,11 @@ Für das vollständige EXE-Setup werden zusätzlich NSIS 3 und der C#-Compiler d
 .\build-windows-setup.ps1 -MakeNsis 'C:\Program Files (x86)\NSIS\makensis.exe'
 ```
 
-Ergebnis: `target\Filius-Dark-Mode-Setup-2.14.0.exe`. Das Skript übernimmt ausschließlich die festgelegten Programmressourcen, Bibliotheken und die Java-Laufzeit aus der Originalinstallation. Persönliche Filius-Profile werden nicht eingepackt. Für einen neuen Build ist ein frisches Staging-Verzeichnis erforderlich. Das mit dem ursprünglichen Projekt gelieferte NSIS 2 ist für dieses Setup zu alt.
+Ergebnis: `target\Filius-Dark-Mode-Setup-2.14.0.exe`. Das Skript übernimmt ausschließlich die festgelegten Programmressourcen, Bibliotheken und die Java-Laufzeit aus der Originalinstallation. Persönliche Filius-Profile werden nicht eingepackt. Jeder Build erstellt ein eigenes Staging-Verzeichnis. Das mit dem ursprünglichen Projekt gelieferte NSIS 2 ist für dieses Setup zu alt.
+
+Ein eigenständiges portables ZIP mit derselben Laufzeit entsteht mit `./build-portable.ps1`. Ergebnis: `target\Filius-Dark-Mode-Portable-Windows-x64.zip`. Vollständig in einen beschreibbaren Ordner entpacken und `Filius-Dark-Mode.exe` starten. Einstellungen und Wiederherstellungen liegen im mitgeführten Ordner `data\.filius`; eine Installation ist nicht erforderlich.
+
+Umfang und Prüfungen der schrittweisen Bedienverbesserungen stehen im [UX-Arbeitsplan](docs/UX-ROADMAP.md). Die veröffentlichten Downloads entsprechen weiterhin der jeweils angegebenen Release-Version.
 
 ## Prüfungen
 

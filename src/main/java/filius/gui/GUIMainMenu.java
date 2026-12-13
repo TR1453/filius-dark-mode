@@ -119,21 +119,21 @@ public class GUIMainMenu implements Serializable, I18n {
         btDokumodus.setIcon(new ImageIcon(getClass().getResource("/gfx/allgemein/dokumodus.png")));
         btDokumodus.setBounds(250, 5, btDokumodus.getIcon().getIconWidth(), btDokumodus.getIcon().getIconHeight());
         btDokumodus.setActionCommand("dokumodus");
-        btDokumodus.setToolTipText(messages.getString("guimainmemu_msg14"));
+        btDokumodus.setToolTipText(messages.getString("guimainmemu_msg14") + " (Strg+3)");
 
         btEntwurfsmodus = new JButton();
         btEntwurfsmodus.setIcon(new ImageIcon(getClass().getResource("/gfx/allgemein/entwurfsmodus_aktiv.png")));
         btEntwurfsmodus.setBounds(350, 5, btEntwurfsmodus.getIcon().getIconWidth(),
                 btEntwurfsmodus.getIcon().getIconHeight());
         btEntwurfsmodus.setActionCommand("entwurfsmodus");
-        btEntwurfsmodus.setToolTipText(messages.getString("guimainmemu_msg3"));
+        btEntwurfsmodus.setToolTipText(messages.getString("guimainmemu_msg3") + " (Strg+1)");
 
         btAktionsmodus = new JButton();
         btAktionsmodus.setIcon(new ImageIcon(getClass().getResource("/gfx/allgemein/aktionsmodus.png")));
         btAktionsmodus.setBounds(420, 5, btAktionsmodus.getIcon().getIconWidth(),
                 btAktionsmodus.getIcon().getIconHeight());
         btAktionsmodus.setActionCommand("aktionsmodus");
-        btAktionsmodus.setToolTipText(messages.getString("guimainmemu_msg4"));
+        btAktionsmodus.setToolTipText(messages.getString("guimainmemu_msg4") + " (Strg+2)");
 
         if (isSoftwareWizardEnabled()) {
             btWizard = new JButton();

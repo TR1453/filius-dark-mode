@@ -36,6 +36,11 @@ internal static class Launcher
                 throw new FileNotFoundException("Die Installation ist unvollstaendig. Bitte Filius Dark Mode erneut installieren.");
             var arguments = new StringBuilder();
             arguments.Append(Quote("-Duser.dir=" + root));
+            if (File.Exists(Path.Combine(root, "portable.flag"))) {
+                string data = Path.Combine(root, "data");
+                Directory.CreateDirectory(data);
+                arguments.Append(" ").Append(Quote("-Duser.home=" + data));
+            }
             arguments.Append(" -cp ").Append(Quote(jar + ";" + root + ";" + Path.Combine(root, "lib", "*")));
             arguments.Append(" filius.Main");
             foreach (string argument in args) arguments.Append(" ").Append(Quote(argument));

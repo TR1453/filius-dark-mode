@@ -75,6 +75,18 @@ public class JMainFrame extends javax.swing.JFrame implements WindowListener, Ob
 
         KeyboardFocusManager.getCurrentKeyboardFocusManager().addKeyEventDispatcher(new KeyEventDispatcher() {
             public boolean dispatchKeyEvent(KeyEvent e) {
+                if (e.getKeyCode() == KeyEvent.VK_SPACE
+                        && GUIContainer.getGUIContainer().getScrollPane().getViewport().getView() instanceof ZoomView
+                        && ((ZoomView)GUIContainer.getGUIContainer().getScrollPane().getViewport().getView()).navigationKey(e))
+                    return true;
+                if (e.getID() == KeyEvent.KEY_PRESSED && e.isControlDown() && !e.isAltDown()
+                        && e.getSource() instanceof Component
+                        && javax.swing.SwingUtilities.getWindowAncestor((Component)e.getSource()) == JMainFrame.this
+                        && e.getKeyCode() >= KeyEvent.VK_1 && e.getKeyCode() <= KeyEvent.VK_3) {
+                    int[] modes = {GUIMainMenu.MODUS_ENTWURF, GUIMainMenu.MODUS_AKTION, GUIMainMenu.MODUS_DOKUMENTATION};
+                    GUIContainer.getGUIContainer().getMenu().selectMode(modes[e.getKeyCode()-KeyEvent.VK_1]);
+                    return true;
+                }
                 int zoomAction = ZoomView.shortcut(e);
                 if (zoomAction != 0 && e.getSource() instanceof Component
                         && javax.swing.SwingUtilities.getWindowAncestor((Component)e.getSource()) == JMainFrame.this) {
@@ -268,7 +280,10 @@ public class JMainFrame extends javax.swing.JFrame implements WindowListener, Ob
         Main.beenden();
     }
 
-    public void windowDeactivated(WindowEvent e) {}
+    public void windowDeactivated(WindowEvent e) {
+        if (GUIContainer.getGUIContainer().getScrollPane().getViewport().getView() instanceof ZoomView)
+            ((ZoomView)GUIContainer.getGUIContainer().getScrollPane().getViewport().getView()).setPanning(false);
+    }
 
     public void windowDeiconified(WindowEvent e) {}
 

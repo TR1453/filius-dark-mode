@@ -1,0 +1,18 @@
+Filius Dark Mode - Portable fuer Windows x64
+
+1. Das komplette ZIP in einen beschreibbaren Ordner entpacken.
+2. Filius-Dark-Mode.exe aus dem entpackten Ordner starten.
+
+Java und alle Bibliotheken sind enthalten. Eine Installation ist nicht erforderlich.
+Keine Verknuepfungen oder Dateizuordnungen werden angelegt.
+Einstellungen und Wiederherstellungen liegen im Unterordner data\.filius.
+Filius-Dateien koennen im Programm geoeffnet oder auf die EXE gezogen werden.
+
+Strg+Mausrad: Zoom (50 bis 300 Prozent).
+Leertaste halten und ziehen: Arbeitsflaeche verschieben.
+Strg+1: Entwurf, Strg+2: Aktion, Strg+3: Dokumentation.
+
+Quellcode und Hinweise: https://github.com/TR1453/filius-dark-mode
+Lizenz: GPLv2 oder GPLv3; Lizenztexte liegen bei.
+Bibliothekslizenzen: licenses.html und dependencies.html.
+Java-Laufzeit: java-runtime/legal und java-runtime/release.

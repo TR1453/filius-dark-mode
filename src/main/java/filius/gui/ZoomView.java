@@ -11,6 +11,13 @@ public final class ZoomView extends JComponent {
     private double zoom = 1;
     private Component pressed;
     private Component hovered;
+    private boolean panEnabled;
+    private Point panStart;
+    private Point panPosition;
+    private JScrollPane wheelPane;
+    private MouseWheelListener[] normalWheel = new MouseWheelListener[0];
+    private double wheelRemainder;
+    private final MouseWheelListener wheelHandler = this::wheelMoved;
 
     public ZoomView(JComponent content) {
         this.content = content;
@@ -23,11 +30,26 @@ public final class ZoomView extends JComponent {
         setComponentZOrder(input, 0);
         input.setVisible(false);
         MouseAdapter adapter = new MouseAdapter() {
-            public void mousePressed(MouseEvent e) { forward(e); }
-            public void mouseReleased(MouseEvent e) { forward(e); }
-            public void mouseClicked(MouseEvent e) { forward(e); }
-            public void mouseMoved(MouseEvent e) { forward(e); }
-            public void mouseDragged(MouseEvent e) { forward(e); }
+            public void mousePressed(MouseEvent e) {
+                if (panEnabled && SwingUtilities.isLeftMouseButton(e)) {
+                    panStart = e.getLocationOnScreen();
+                    panPosition = viewport().getViewPosition();
+                    e.consume();
+                } else forward(e);
+            }
+            public void mouseReleased(MouseEvent e) {
+                if (panStart != null || panEnabled) { panStart = null; e.consume(); }
+                else forward(e);
+            }
+            public void mouseClicked(MouseEvent e) { if (panEnabled) e.consume(); else forward(e); }
+            public void mouseMoved(MouseEvent e) { if (panEnabled) e.consume(); else forward(e); }
+            public void mouseDragged(MouseEvent e) {
+                if (panStart != null) {
+                    Point current = e.getLocationOnScreen();
+                    moveViewport(new Point(panPosition.x + panStart.x-current.x, panPosition.y + panStart.y-current.y));
+                    e.consume();
+                } else if (!panEnabled) forward(e);
+            }
             public void mouseExited(MouseEvent e) { if (hovered != null) send(hovered, e, MouseEvent.MOUSE_EXITED); hovered = null; }
         };
         input.addMouseListener(adapter);
@@ -38,6 +60,17 @@ public final class ZoomView extends JComponent {
     }
 
     public double getZoom() { return zoom; }
+    public boolean navigationKey(KeyEvent event) {
+        if (event.getKeyCode() != KeyEvent.VK_SPACE) return false;
+        if (event.getID() == KeyEvent.KEY_RELEASED && panEnabled) { setPanning(false); return true; }
+        Component source = event.getSource() instanceof Component ? (Component)event.getSource() : null;
+        if (source == null || source instanceof javax.swing.text.JTextComponent || !isShowing()
+                || SwingUtilities.getWindowAncestor(source) != SwingUtilities.getWindowAncestor(this)) return false;
+        if (event.getID() == KeyEvent.KEY_PRESSED && !event.isControlDown() && !event.isAltDown()) {
+            setPanning(true); return true;
+        }
+        return panEnabled;
+    }
     public int logical(int physical) { return (int)Math.round(physical / zoom); }
     public Dimension getPreferredSize() {
         Dimension size = content.getPreferredSize();
@@ -54,7 +87,58 @@ public final class ZoomView extends JComponent {
         if (getParent() instanceof JViewport) {
             // Blitting copies old physical pixels and is invalid after changing the transform.
             ((JViewport)getParent()).setScrollMode(JViewport.SIMPLE_SCROLL_MODE);
+            JScrollPane pane = (JScrollPane)SwingUtilities.getAncestorOfClass(JScrollPane.class, this);
+            if (pane != null && pane != wheelPane) {
+                wheelPane = pane;
+                wrapWheelListeners();
+                pane.addPropertyChangeListener("UI", event -> wrapWheelListeners());
+            }
         }
+    }
+
+    private JViewport viewport() { return getParent() instanceof JViewport ? (JViewport)getParent() : null; }
+
+    private void wrapWheelListeners() {
+        wheelPane.removeMouseWheelListener(wheelHandler);
+        normalWheel = wheelPane.getMouseWheelListeners();
+        for (MouseWheelListener listener : normalWheel) wheelPane.removeMouseWheelListener(listener);
+        wheelPane.addMouseWheelListener(wheelHandler);
+    }
+
+    private void wheelMoved(MouseWheelEvent event) {
+        if (!event.isControlDown()) {
+            for (MouseWheelListener listener : normalWheel) listener.mouseWheelMoved(event);
+            return;
+        }
+        wheelRemainder += event.getPreciseWheelRotation();
+        int steps = (int)wheelRemainder;
+        wheelRemainder -= steps;
+        JViewport viewport = viewport();
+        if (viewport != null && steps != 0) {
+            Point anchor = SwingUtilities.convertPoint(event.getComponent(), event.getPoint(), viewport);
+            Point oldPosition = viewport.getViewPosition();
+            double logicalX = (oldPosition.x+anchor.x)/zoom;
+            double logicalY = (oldPosition.y+anchor.y)/zoom;
+            setZoom(zoom-steps*.25);
+            moveViewport(new Point((int)Math.round(logicalX*zoom-anchor.x), (int)Math.round(logicalY*zoom-anchor.y)));
+        }
+        event.consume();
+    }
+
+    private void moveViewport(Point point) {
+        JViewport viewport = viewport();
+        if (viewport == null) return;
+        Dimension size = viewport.getViewSize(), extent = viewport.getExtentSize();
+        viewport.setViewPosition(new Point(Math.max(0,Math.min(point.x,Math.max(0,size.width-extent.width))),
+                Math.max(0,Math.min(point.y,Math.max(0,size.height-extent.height)))));
+    }
+
+    public void setPanning(boolean enabled) {
+        panEnabled = enabled;
+        if (!enabled) panStart = null;
+        pressed = null;
+        input.setVisible(zoom != 1 || enabled);
+        input.setCursor(enabled ? Cursor.getPredefinedCursor(Cursor.MOVE_CURSOR) : Cursor.getDefaultCursor());
     }
     protected void paintComponent(Graphics graphics) {
         graphics.setColor(ThemeManager.canvas());
@@ -87,7 +171,7 @@ public final class ZoomView extends JComponent {
         double centerX = (position.x + extent.width / 2.0) / zoom;
         double centerY = (position.y + extent.height / 2.0) / zoom;
         zoom = next;
-        input.setVisible(zoom != 1);
+        input.setVisible(zoom != 1 || panEnabled);
         pressed = null;
         hovered = null;
         revalidate();
@@ -99,7 +183,7 @@ public final class ZoomView extends JComponent {
                     Math.max(0, Math.min(Math.max(0,size.width-extent.width), (int)Math.round(centerX*zoom-extent.width/2.0))),
                     Math.max(0, Math.min(Math.max(0,size.height-extent.height), (int)Math.round(centerY*zoom-extent.height/2.0)))));
         }
-        setToolTipText("Zoom: " + Math.round(zoom * 100) + "% (Strg + Plus / Minus, Strg + 0)");
+        setToolTipText("Zoom: " + Math.round(zoom * 100) + "% (Strg + Mausrad / Plus / Minus, Strg + 0; Leertaste + Ziehen: verschieben)");
         repaint();
     }
 
