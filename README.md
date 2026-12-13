@@ -1,5 +1,7 @@
 # Filius Dark Mode
 
+[Projektseite und Download](https://tr1453.github.io/filius-dark-mode/)
+
 <img src="src/main/resources/gfx/filius-dark.png" width="128" alt="Schwarzes Filius-Kabel mit dünner weißer Kontur">
 
 Inoffizielle Anpassung von **Filius 2.14.0** mit Dark Mode, Zoom und einem schwarzen Kabel-Logo mit dünner weißer Kontur. Grundlage ist [Filius auf GitLab](https://gitlab.com/filius1/filius), Tag `v2.14.0` (Commit `6656e24537777a8e9353a4ab87bb9d80d30fef4d`). Die ursprünglichen Urheberangaben bleiben erhalten.
