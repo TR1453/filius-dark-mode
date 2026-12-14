@@ -67,6 +67,15 @@ public class GUIDocuItem {
         return elem;
     }
 
+    /** Detached persistence data; reading it leaves the editor and its keyboard focus untouched. */
+    public GUIDocuItem copyForPersistence() {
+        GUIDocuItem copy=new GUIDocuItem();
+        java.awt.Rectangle bounds=elem==null?new java.awt.Rectangle(x,y,width,height):elem.modelBounds();
+        copy.type=getType();copy.text=getText();copy.color=getColor();copy.font=getFont();
+        copy.x=bounds.x;copy.y=bounds.y;copy.width=bounds.width;copy.height=bounds.height;
+        return copy;
+    }
+
     public int getType() {
         return type;
     }

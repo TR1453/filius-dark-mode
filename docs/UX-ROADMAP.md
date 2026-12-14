@@ -37,6 +37,14 @@ Neue Prüfungen: `UndoRedoTest` mit 76 Prüfungen über fünf Zoomstufen, `UndoG
 
 In darkmode.5 folgt die Kabelvorschau auch mit gedrückter Maustaste und beim Ziehen aus der Werkzeugleiste. Der Positionslauf umfasst jetzt 65 Prüfungen mit Bewegung, Ziehen, Scrollen und fünf Zoomstufen.
 
+## Fokuskorrektur in darkmode.6
+
+Beim Lesen der Dokumentationsliste wurde bislang der Tastaturfokus auf das Hauptfenster gesetzt. Durch den neuen Verlauf wurde dieser Lesezugriff nach Mausklicks und Tastaturereignissen ausgelöst; dadurch verloren die Eingabefelder aller Gerätekonfigurationen sofort wieder den Fokus. `getDocuItems()` liefert nun ausschließlich die Liste zurück.
+
+Zum Speichern und für den Verlauf werden Dokumentationselemente stattdessen als reine Datenkopien mit normalen Inhaltskoordinaten gelesen. Die vorübergehend vergrößerten Bearbeitungsrahmen gelangen dadurch nicht in die `.fls`-Datei. Das laufende Textelement und sein Fokus werden beim Lesen oder Speichern nicht verändert. Das Dateiformat bleibt unverändert.
+
+`ConfigurationFocusTest` scheitert mit darkmode.5 bereits am Router, weil das Feld seinen Fokus nicht behalten kann. Mit der Korrektur bestehen 1.230 Fokus- und zeichenweise Eingabeprüfungen für Vermittlungsrechner, Heimrouter, Notebook, Switch und Modem bei 50–300 Prozent Zoom. `DocumentationFocusSaveTest` kontrolliert Bearbeitungsrahmen und gespeicherte Koordinaten; die gespeicherte Datei öffnet im unveränderten offiziellen Filius 2.14.0. Undo/Redo und die automatischen Mausgesten wurden erneut geprüft.
+
 ## Leistungskorrektur nach Schritt 1
 
 Der Dark-Mode-Aufbau hat für jedes hinzugefügte Oberflächenelement nochmals dessen gesamten Unterbaum eingefärbt. Ereignisse desselben Aufbauschritts werden nun gebündelt und verschachtelte Teilbäume nur einmal angepasst. Unveränderte Textauswahl- und Cursorfarben werden nicht erneut gesetzt. Im reproduzierbaren Test mit 81 verschachtelten Komponenten sank die Zahl der Farbzuweisungen von 3.240 auf 80.

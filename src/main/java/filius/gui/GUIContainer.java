@@ -1138,8 +1138,8 @@ public class GUIContainer implements Serializable, I18n {
     }
 
     public List<GUIDocuItem> getDocuItems() {
-        docuPanel.removeElementsFocus(); // Necessary for the size of the selected textArea (if any) to be correctly
-                                         // saved
+        // History and recovery read this list while configuration fields are being edited.
+        // Reading the model must never transfer keyboard focus to the workspace.
         return docuItems;
     }
 

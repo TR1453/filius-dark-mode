@@ -94,6 +94,7 @@ public final class EditorHistory {
             Hardware selected=gui.getProperty() instanceof JKonfiguration config ? config.holeHardware() : null;
             gui.setProperty(null);
             GUIEvents.getGUIEvents().resetAndHideCablePreview();gui.hideMarker();
+            for(GUIDocuItem doc:gui.getDocuItems())doc.asDocuElement().setLocalFocus(false);
             for(GUIKabelItem cable:new ArrayList<>(gui.getCableItems()))
                 if(!target.cables.contains(cable))cable.getDasKabel().anschluesseTrennen();
             for(var entry:target.interfaces.entrySet())entry.getKey().setNetzwerkInterfaces(new LinkedList<>(entry.getValue()));
@@ -149,10 +150,13 @@ public final class EditorHistory {
                 state.remember(cable.getDasKabel());
                 state.ports.put(cable,new ArrayList<>(Arrays.asList(cable.getDasKabel().getAnschluesse())));
             }
-            for(GUIDocuItem doc:state.docs)state.remember(doc);
+            for(GUIDocuItem doc:state.docs)state.remember(doc,doc.getClass()==GUIDocuItem.class?doc.copyForPersistence():doc);
             return state;
         }
         private void remember(Object bean) {
+            remember(bean,bean);
+        }
+        private void remember(Object bean,Object source) {
             if(bean==null)return;
             try {
                 List<PropertyDescriptor> descriptors=properties.get(bean.getClass());
@@ -166,7 +170,7 @@ public final class EditorHistory {
                     }
                     properties.put(bean.getClass(),descriptors);
                 }
-                for(PropertyDescriptor p:descriptors)values.put(new Slot(bean,p),p.getReadMethod().invoke(bean));
+                for(PropertyDescriptor p:descriptors)values.put(new Slot(bean,p),p.getReadMethod().invoke(source));
             } catch(Exception error){throw new IllegalStateException("Cannot capture editor configuration",error);}
         }
     }

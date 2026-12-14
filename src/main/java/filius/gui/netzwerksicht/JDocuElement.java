@@ -688,6 +688,18 @@ public class JDocuElement extends JPanel implements I18n {
         }
     }
 
+    /** Bounds of the document content, excluding temporary editing handles. */
+    public Rectangle modelBounds() {
+        Rectangle bounds=getBounds();
+        if(enlargedPanel) {
+            bounds.x += TEXT_BORDER_WIDTH-1;
+            bounds.y += TEXT_BORDER_WIDTH-1;
+            bounds.width += 2-2*TEXT_BORDER_WIDTH;
+            bounds.height += 2-TEXT_BORDER_BOTTOM;
+        }
+        return bounds;
+    }
+
     private void updatePanelSize() {
 
         if (localFocus) {

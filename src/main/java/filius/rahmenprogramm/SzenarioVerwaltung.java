@@ -218,7 +218,10 @@ public class SzenarioVerwaltung extends Observable implements I18n {
             mx.writeObject(new String("Filius version: " + filius.rahmenprogramm.Information.getVersion()));
             mx.writeObject(hardwareItems);
             mx.writeObject(kabelItems);
-            mx.writeObject(docuItems);
+            List<GUIDocuItem> documentation=new java.util.LinkedList<>();
+            // Preserve custom bean subclasses and their own persistence/validation behavior.
+            for(GUIDocuItem item:docuItems)documentation.add(item.getClass()==GUIDocuItem.class?item.copyForPersistence():item);
+            mx.writeObject(documentation);
 
         } catch (RuntimeException e) {
             LOG.error("XML serialization failed", e);
